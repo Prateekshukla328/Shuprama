@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message from the Founder - Shuprama Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-soft: #fff8f1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --accent: #f59e0b;
+      --border: #f1e6d8;
+      --radius: 24px;
+      --shadow: 0 20px 45px -15px rgba(234, 88, 12, 0.14);
+      --shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(251, 146, 60, 0.14), transparent 38%),
+        radial-gradient(circle at 90% 12%, rgba(245, 158, 11, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 247, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+    }
+
+    .brand-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-loc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn-primary {
+      background: linear-gradient(135deg, var(--primary), #f97316);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.24);
+    }
+
+    .nav-btn-primary:hover {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 42px 20px 76px;
+      display: grid;
+      gap: 32px;
+    }
+
+    /* Hero Header */
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff1e6;
+      color: var(--primary-dark);
+      border: 1px solid #fed7aa;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(2.1rem, 5vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.04rem;
+      color: var(--muted);
+    }
+
+    /* Story / Letter Card */
+    .letter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(24px, 5vw, 48px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-card::before {
+      content: "“";
+      position: absolute;
+      top: -12px;
+      left: 22px;
+      font-family: "Playfair Display", serif;
+      font-size: 6.5rem;
+      line-height: 1;
+      color: rgba(234, 88, 12, 0.12);
+      pointer-events: none;
+    }
+
+    .letter-top {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .letter-badge-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid #fed7aa;
+      display: inline-grid;
+      place-items: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .letter-top h2 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lead-quote {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: clamp(1.12rem, 2.3vw, 1.32rem);
+      color: var(--primary-dark);
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 0 14px 14px 0;
+      margin-bottom: 24px;
+    }
+
+    .letter-body {
+      display: grid;
+      gap: 18px;
+      font-size: 1.02rem;
+      color: #334155;
+    }
+
+    .letter-body strong {
+      color: var(--text);
+    }
+
+    .highlight-orange {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* Core Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .pillar-icon {
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .pillar-card h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pillar-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Solo Founder Spotlight Card */
+    .founder-spotlight {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(24px, 4vw, 38px);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .founder-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .founder-avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-family: "Playfair Display", serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 14px 28px rgba(234, 88, 12, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .founder-location-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--surface-soft);
+      border: 1px solid #fed7aa;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .founder-content h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .founder-role {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .founder-quote {
+      font-size: 0.98rem;
+      color: #334155;
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+
+    .signature-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .signature-text {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Family Note & Contact Footer Card */
+    .family-card {
+      background: linear-gradient(135deg, #fff8f1, #ffffff);
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius);
+      padding: clamp(24px, 4vw, 36px);
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .family-card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .family-card p {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      color: #475569;
+      font-size: 0.98rem;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .founder-spotlight {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .signature-row {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">🍽️</div>
+        <div>
+          <div class="brand-title">Shuprama Kitchen</div>
+          <div class="brand-loc">📍 Nakatiya, Bareilly • Founder's Note</div>
+        </div>
+      </a>
+      <nav class="nav-actions">
+        <a href="https://instagram.com/shupramakitchen" target="_blank" rel="noopener" class="nav-btn">
+          📸 @shupramakitchen
+        </a>
+        <a href="index.html" class="nav-btn">🏠 Home</a>
+        <a href="dashboard.html" class="nav-btn nav-btn-primary">📊 Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow">💛 Our Story &amp; Promise</div>
+      <h1>A Message from the <span>Founder</span></h1>
+      <p>
+        Built in Nakatiya, Bareilly with one simple mission — bringing the warmth, hygiene, and comfort of home-cooked meals to every student and working professional.
+      </p>
+    </section>
+
+    <!-- Main Letter -->
+    <article class="letter-card">
+      <div class="letter-top">
+        <div class="letter-badge-icon">🍱</div>
+        <h2>Our Dream, Your Everyday Happiness</h2>
+      </div>
+
+      <blockquote class="lead-quote">
+        “At Shuprama Kitchen, my dream was never just about delivering tiffins — it was about serving care, health, and the comfort of home with every single meal.”
+      </blockquote>
+
+      <div class="letter-body">
+        <p>
+          Living away from home as a student, I experienced firsthand the daily struggle of meals that arrive late, taste overly oily, or lack basic hygiene. That personal frustration became the spark behind <span class="highlight-orange">Shuprama Kitchen</span> in Nakatiya, Bareilly — to build a tiffin service you can genuinely rely on every day.
+        </p>
+
+        <p>
+          Every tiffin that leaves our kitchen is prepared fresh using clean ingredients, balanced home-style spices, and pure care. Whether you are preparing for college exams, working long shifts, or simply missing ghar ka khana, my promise is that nutrition and authentic taste will reach your doorstep on time, without compromise.
+        </p>
+
+        <p>
+          <strong>We don't just deliver food — we deliver the warmth of home, the assurance of health, and the satisfaction of a wholesome meal.</strong>
+        </p>
+      </div>
+    </article>
+
+    <!-- Three Pillars -->
+    <section class="pillars-grid" aria-label="Our Core Values">
+      <div class="pillar-card">
+        <span class="pillar-icon">🏡</span>
+        <h3>Authentic Ghar Jaisa Swad</h3>
+        <p>Cooked in small, fresh batches with light oil and traditional home spices — never heavy or commercial.</p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-icon">🧼</span>
+        <h3>Uncompromised Hygiene</h3>
+        <p>Strict kitchen cleanliness, sanitized tiffin boxes, and fresh vegetables sourced daily in Bareilly.</p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-icon">⏰</span>
+        <h3>On-Time Doorstep Care</h3>
+        <p>Punctual lunch and dinner slots tailored around student classes and office schedules.</p>
+      </div>
+    </section>
+
+    <!-- Solo Founder Card (Co-founder details removed) -->
+    <section class="founder-spotlight" aria-label="Founder Profile">
+      <div class="founder-avatar-wrap">
+        <div class="founder-avatar">P</div>
+        <span class="founder-location-tag">📍 Bareilly, UP</span>
+      </div>
+
+      <div class="founder-content">
+        <h3>Prateek Shukla</h3>
+        <div class="founder-role">Founder, Shuprama Kitchen</div>
+        <p class="founder-quote">
+          “Every tiffin we send out carries my personal commitment to making healthy, hygienic, home-style food accessible and affordable for everyone in Bareilly. We're not just feeding hunger; we're supporting your daily hustle.”
+        </p>
+        <div class="signature-row">
+          <span class="signature-text">— Prateek Shukla</span>
+          <span style="font-size: 0.85rem; color: var(--muted); font-weight: 600;">
+            Serving Nakatiya &amp; Bareilly with ❤️
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Family Note & Contact -->
+    <section class="family-card">
+      <h3>You're Part of the Shuprama Family 🌟</h3>
+      <p>
+        Thank you for trusting Shuprama Kitchen to be a part of your daily routine. Have feedback, menu suggestions, or custom tiffin needs? Reach out directly anytime.
+      </p>
+      <div class="contact-links">
+        <a href="tel:6387158928" class="nav-btn">📞 Call: 6387158928</a>
+        <a href="https://wa.me/916387158928" target="_blank" rel="noopener" class="nav-btn">💬 WhatsApp Us</a>
+        <a href="https://instagram.com/shupramakitchen" target="_blank" rel="noopener" class="nav-btn">📸 @shupramakitchen</a>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
