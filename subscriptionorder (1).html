@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shuprama Kitchen — Ghar Jaisa Khana | Nakatiya, Bareilly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-soft: #fff8f1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --accent: #f59e0b;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --border: #f1e6d8;
+      --radius: 22px;
+      --shadow: 0 18px 40px -15px rgba(234, 88, 12, 0.14);
+      --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(251, 146, 60, 0.14), transparent 38%),
+        radial-gradient(circle at 92% 10%, rgba(245, 158, 11, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 247, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+    }
+
+    .brand-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-loc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn-primary {
+      background: linear-gradient(135deg, var(--primary), #f97316);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.25);
+    }
+
+    .nav-btn-primary:hover {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 44px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff1e6;
+      color: var(--primary-dark);
+      border: 1px solid #fed7aa;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .trust-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .billing-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .billing-toggle {
+      display: inline-flex;
+      background: #f3ece2;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+
+    .plan-card.popular {
+      border: 2px solid var(--primary);
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .plan-head {
+      padding: 24px 22px;
+      color: #fff;
+    }
+
+    .head-orange {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+
+    .head-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .head-crimson {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+    }
+
+    .plan-emoji {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .plan-head h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .plan-head p {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .plan-body {
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .price-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .old-price {
+      font-size: 1rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+
+    .new-price {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .period-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .save-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .features {
+      list-style: none;
+      display: grid;
+      gap: 11px;
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .select-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #f97316);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.24);
+    }
+
+    .select-btn:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      transform: translateY(-1px);
+    }
+
+    .contact-card {
+      margin-top: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .contact-info h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .summary-banner {
+      background: var(--surface-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-banner strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .summary-banner span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .summary-amount {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .payment-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fafafa;
+      margin-bottom: 18px;
+    }
+
+    .payment-box-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pay-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pay-action-btn {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+
+    .btn-upi {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-upi:hover {
+      background: #15803d;
+    }
+
+    .btn-qr {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-qr:hover {
+      background: #0f172a;
+    }
+
+    .qr-preview {
+      display: none;
+      margin-top: 14px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .qr-preview.show {
+      display: block;
+    }
+
+    .qr-preview img {
+      width: 185px;
+      height: 185px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .proof-box {
+      border: 1.5px dashed #fdba74;
+      background: #fffaf5;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .proof-upload-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .proof-upload-label:hover {
+      border-color: var(--primary);
+    }
+
+    .proof-preview {
+      display: none;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .proof-preview.show {
+      display: block;
+    }
+
+    .proof-preview img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .remove-proof-btn {
+      margin-top: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #f97316);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.25);
+    }
+
+    .submit-btn:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    }
+
+    .status-box {
+      text-align: center;
+      max-width: 420px;
+    }
+
+    .status-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .status-box h4 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .status-box p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .status-details {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 4px;
+    }
+
+    @media (max-width: 920px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .pay-btn-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-box {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon">🍱</div>
+        <div>
+          <div class="brand-title">Shuprama Kitchen</div>
+          <div class="brand-loc">📍 Nakatiya, Bareilly • Ghar Jaisa Khana</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="orders.html" class="nav-btn">📦 My Orders</a>
+        <a href="login.html" class="nav-btn">👤 Login</a>
+        <a href="#plans" class="nav-btn nav-btn-primary">View Plans</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="pill-badge">🔥 Fresh Homestyle Tiffin Service in Nakatiya, Bareilly</div>
+      <h1>Ghar Jaisa Swad, <span>Roz Time Par Delivery</span></h1>
+      <p>
+        Hygienic home-cooked meals prepared fresh every morning and evening for students &amp; working professionals in Nakatiya, Invertis &amp; nearby Bareilly areas.
+      </p>
+      <div class="trust-strip">
+        <span class="trust-chip">🥗 Less Oil &amp; Home Spices</span>
+        <span class="trust-chip">🚚 Free Doorstep Delivery</span>
+        <span class="trust-chip">📅 Flexible 15 &amp; 30-Day Plans</span>
+        <span class="trust-chip">💳 Instant UPI &amp; Proof Verification</span>
+      </div>
+    </section>
+
+    <div id="plans" class="billing-toggle-wrap">
+      <div class="billing-toggle" role="tablist" aria-label="Plan Duration">
+        <button type="button" class="toggle-btn active" id="btn-monthly" onclick="setDuration('monthly')">
+          30 Days (Monthly Saver)
+        </button>
+        <button type="button" class="toggle-btn" id="btn-half" onclick="setDuration('half')">
+          15 Days (Trial Pack)
+        </button>
+      </div>
+    </div>
+
+    <section class="plans-grid">
+      <article class="plan-card">
+        <div class="plan-head head-orange">
+          <span class="plan-emoji">🌅🌙</span>
+          <h3>Lunch + Dinner</h3>
+          <p>Ideal for students &amp; office goers</p>
+        </div>
+        <div class="plan-body">
+          <div class="price-box">
+            <div class="price-row">
+              <span class="old-price" id="p1-old">₹3,000</span>
+              <span class="new-price" id="p1-price">₹2,900</span>
+              <span class="period-label" id="p1-period">/ month</span>
+            </div>
+            <span class="save-pill" id="p1-save">SAVE ₹100</span>
+          </div>
+          <ul class="features">
+            <li><span class="check">✓</span> Fresh Lunch &amp; Dinner daily</li>
+            <li><span class="check">✓</span> 4 Soft Roti + Steamed Rice</li>
+            <li><span class="check">✓</span> Seasonal Sabzi + Tadka Dal</li>
+            <li><span class="check">✓</span> Fresh Salad &amp; Homestyle Pickle</li>
+            <li><span class="check">✓</span> Free delivery in Nakatiya, Bareilly</li>
+          </ul>
+          <button type="button" class="select-btn" onclick="openCheckout('Lunch + Dinner', 'p1')">
+            Select Plan &amp; Pay
+          </button>
+        </div>
+      </article>
+
+      <article class="plan-card">
+        <div class="plan-head head-amber">
+          <span class="plan-emoji">🌄🌙</span>
+          <h3>Breakfast + Dinner</h3>
+          <p>Light morning start &amp; wholesome dinner</p>
+        </div>
+        <div class="plan-body">
+          <div class="price-box">
+            <div class="price-row">
+              <span class="old-price" id="p2-old">₹2,700</span>
+              <span class="new-price" id="p2-price">₹2,650</span>
+              <span class="period-label" id="p2-period">/ month</span>
+            </div>
+            <span class="save-pill" id="p2-save">SAVE ₹50</span>
+          </div>
+          <ul class="features">
+            <li><span class="check">✓</span> Healthy Poha / Paratha / Upma</li>
+            <li><span class="check">✓</span> Full Homestyle Dinner Tiffin</li>
+            <li><span class="check">✓</span> Freshly cooked before dispatch</li>
+            <li><span class="check">✓</span> Pure ingredients, zero preservatives</li>
+            <li><span class="check">✓</span> Free delivery in Nakatiya, Bareilly</li>
+          </ul>
+          <button type="button" class="select-btn" onclick="openCheckout('Breakfast + Dinner', 'p2')">
+            Select Plan &amp; Pay
+          </button>
+        </div>
+      </article>
+
+      <article class="plan-card popular">
+        <span class="popular-tag">MOST POPULAR</span>
+        <div class="plan-head head-crimson">
+          <span class="plan-emoji">🌄🌅🌙</span>
+          <h3>All Meals (3 Times)</h3>
+          <p>Complete Breakfast + Lunch + Dinner</p>
+        </div>
+        <div class="plan-body">
+          <div class="price-box">
+            <div class="price-row">
+              <span class="old-price" id="p3-old">₹4,200</span>
+              <span class="new-price" id="p3-price">₹4,000</span>
+              <span class="period-label" id="p3-period">/ month</span>
+            </div>
+            <span class="save-pill" id="p3-save">SAVE ₹200</span>
+          </div>
+          <ul class="features">
+            <li><span class="check">✓</span> Breakfast + Lunch + Dinner daily</li>
+            <li><span class="check">✓</span> Rotating weekly menu &amp; paneer specials</li>
+            <li><span class="check">✓</span> Sunday special sweet dish included</li>
+            <li><span class="check">✓</span> Priority doorstep tiffin delivery</li>
+            <li><span class="check">✓</span> Pause / skip meal option available</li>
+          </ul>
+          <button type="button" class="select-btn" onclick="openCheckout('Breakfast + Lunch + Dinner', 'p3')">
+            Select Plan &amp; Pay
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section class="contact-card">
+      <div class="contact-info">
+        <h3>Need Help or Custom Tiffin Timing?</h3>
+        <p>📍 Nakatiya, Bareilly, Uttar Pradesh • Call or WhatsApp us anytime for menu &amp; route details.</p>
+      </div>
+      <div class="contact-actions">
+        <a href="tel:6387158928" class="nav-btn">📞 6387158928</a>
+        <a href="https://wa.me/916387158928" target="_blank" rel="noopener" class="nav-btn">💬 WhatsApp</a>
+        <a href="https://instagram.com/shupramakitchen" target="_blank" rel="noopener" class="nav-btn">📸 @shupramakitchen</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="checkoutModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'checkoutModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Complete Tiffin Subscription</h3>
+        <button type="button" class="close-btn" onclick="closeCheckout()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="summary-banner">
+        <div>
+          <strong id="modalPlanName">Lunch + Dinner</strong>
+          <span id="modalPlanDuration">30 Days Monthly Plan</span>
+        </div>
+        <div class="summary-amount" id="modalPlanPrice">₹2,900</div>
+      </div>
+
+      <div class="payment-box">
+        <div class="payment-box-title">
+          <span>Step 1: Pay via UPI</span>
+          <span style="color: var(--green); font-size: 0.78rem;">● Instant Verification</span>
+        </div>
+        <div class="upi-row">
+          <span>UPI ID: <strong id="upiIdText">prateekshukla481@okaxis</strong></span>
+          <button type="button" class="copy-btn" onclick="copyUpiId()">Copy UPI</button>
+        </div>
+        <div class="pay-btn-grid">
+          <button type="button" class="pay-action-btn btn-upi" onclick="launchUpiApp()">
+            📱 Pay in UPI App
+          </button>
+          <button type="button" class="pay-action-btn btn-qr" onclick="toggleQrCode()">
+            📷 Show QR Code
+          </button>
+        </div>
+        <div id="qrPreview" class="qr-preview">
+          <img id="qrImage" src="" alt="Shuprama Kitchen UPI QR Code" />
+          <div style="font-size: 0.8rem; color: var(--muted);">
+            Scan with GPay, PhonePe, Paytm or any UPI app
+          </div>
+        </div>
+      </div>
+
+      <form id="subscriptionForm" class="form-grid" onsubmit="submitSubscription(event)">
+        <div class="field">
+          <label for="custName">Full Name *</label>
+          <input type="text" id="custName" required placeholder="Enter your full name" />
+        </div>
+
+        <div class="field">
+          <label for="custPhone">Mobile Number (WhatsApp) *</label>
+          <input type="tel" id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+        </div>
+
+        <div class="field">
+          <label for="custEmail">Email Address (for Order History) *</label>
+          <input type="email" id="custEmail" required placeholder="you@example.com" />
+        </div>
+
+        <div class="field">
+          <label for="startDate">Start Date *</label>
+          <input type="date" id="startDate" required />
+        </div>
+
+        <div class="field">
+          <label for="custAddress">Complete Delivery Address (Nakatiya / Bareilly) *</label>
+          <textarea id="custAddress" rows="2" required placeholder="House/Room No., Landmark, Nakatiya, Bareilly"></textarea>
+        </div>
+
+        <div class="proof-box">
+          <div style="font-size: 0.86rem; font-weight: 800; margin-bottom: 10px;">
+            Step 2: Attach Payment Proof *
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="utrNumber">UPI Transaction ID / UTR Number (12 digits)</label>
+            <input type="text" id="utrNumber" placeholder="e.g. 434512987654" />
+          </div>
+
+          <label class="proof-upload-label" for="paymentScreenshot">
+            <span>📎 Upload Payment Screenshot (JPG, PNG, WEBP)</span>
+            <span style="font-size: 0.76rem; color: var(--muted); font-weight: 500;">Max size 5 MB</span>
+          </label>
+          <input type="file" id="paymentScreenshot" accept="image/*" style="display: none;" onchange="handleProofUpload(event)" />
+
+          <div id="proofPreview" class="proof-preview">
+            <img id="proofImg" src="" alt="Payment Screenshot Preview" />
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+              <span id="proofFileName" style="font-size: 0.78rem; color: var(--muted);"></span>
+              <button type="button" class="remove-proof-btn" onclick="removeProof()">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">✅ Submit Subscription &amp; Payment Proof</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="statusModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'statusModal')">
+    <div class="modal-box status-box">
+      <div class="status-icon" id="statusIcon">🎉</div>
+      <h4 id="statusTitle">Subscription Confirmed!</h4>
+      <p id="statusText">Thank you for choosing Shuprama Kitchen.</p>
+      <div id="statusDetails" class="status-details" style="display: none;"></div>
+      <div style="display: grid; gap: 8px;">
+        <button type="button" class="submit-btn" onclick="closeStatusModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UPI_ID = "prateekshukla481@okaxis";
+    const MERCHANT_NAME = "Shuprama Kitchen";
+    const LOCAL_HISTORY_KEY = "shuprama_order_history";
+
+    const PRICING = {
+      monthly: {
+        label: "30 Days Monthly Plan",
+        period: "/ month",
+        p1: { old: 3000, price: 2900, save: 100 },
+        p2: { old: 2700, price: 2650, save: 50 },
+        p3: { old: 4200, price: 4000, save: 200 }
+      },
+      half: {
+        label: "15 Days Trial Plan",
+        period: "/ 15 days",
+        p1: { old: 1600, price: 1500, save: 100 },
+        p2: { old: 1450, price: 1400, save: 50 },
+        p3: { old: 2200, price: 2100, save: 100 }
+      }
+    };
+
+    let currentDuration = "monthly";
+    let selectedCheckout = null;
+    let uploadedProofDataUrl = "";
+    let uploadedProofName = "";
+
+    function setDuration(mode) {
+      currentDuration = mode;
+      document.getElementById("btn-monthly").classList.toggle("active", mode === "monthly");
+      document.getElementById("btn-half").classList.toggle("active", mode === "half");
+
+      const cfg = PRICING[mode];
+      ["p1", "p2", "p3"].forEach((key) => {
+        document.getElementById(`${key}-old`).textContent = `₹${cfg[key].old.toLocaleString("en-IN")}`;
+        document.getElementById(`${key}-price`).textContent = `₹${cfg[key].price.toLocaleString("en-IN")}`;
+        document.getElementById(`${key}-period`).textContent = cfg.period;
+        document.getElementById(`${key}-save`).textContent = `SAVE ₹${cfg[key].save}`;
+      });
+    }
+
+    function openCheckout(planName, planKey) {
+      const cfg = PRICING[currentDuration];
+      const item = cfg[planKey];
+
+      selectedCheckout = {
+        planName,
+        durationLabel: cfg.label,
+        price: item.price
+      };
+
+      document.getElementById("modalPlanName").textContent = planName;
+      document.getElementById("modalPlanDuration").textContent = cfg.label;
+      document.getElementById("modalPlanPrice").textContent = `₹${item.price.toLocaleString("en-IN")}`;
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById("startDate").value = tomorrow.toISOString().split("T")[0];
+
+      try {
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        if (user?.email) document.getElementById("custEmail").value = user.email;
+        if (user?.phone) {
+          document.getElementById("custPhone").value = String(user.phone).replace(/\D/g, "").slice(-10);
+        }
+      } catch (e) {}
+
+      const upiUri = buildUpiUri();
+      document.getElementById("qrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+      document.getElementById("qrPreview").classList.remove("show");
+
+      document.body.style.overflow = "hidden";
+      document.getElementById("checkoutModal").classList.add("active");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function buildUpiUri() {
+      const amount = selectedCheckout ? selectedCheckout.price : 0;
+      const note = selectedCheckout
+        ? `Shuprama Kitchen - ${selectedCheckout.planName}`
+        : "Shuprama Kitchen Tiffin";
+      return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+    }
+
+    function launchUpiApp() {
+      window.location.href = buildUpiUri();
+    }
+
+    function toggleQrCode() {
+      document.getElementById("qrPreview").classList.toggle("show");
+    }
+
+    function copyUpiId() {
+      navigator.clipboard?.writeText(UPI_ID).then(() => {
+        showStatus("⚠️", "UPI ID Copied", `${UPI_ID} copied to clipboard. Paste it in GPay, PhonePe, or Paytm.`);
+      });
+    }
+
+    function handleProofUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        showStatus("⚠️", "File Too Large", "Please upload a screenshot smaller than 5 MB.");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedProofDataUrl = e.target.result;
+        uploadedProofName = file.name;
+        document.getElementById("proofImg").src = uploadedProofDataUrl;
+        document.getElementById("proofFileName").textContent = file.name;
+        document.getElementById("proofPreview").classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProof() {
+      uploadedProofDataUrl = "";
+      uploadedProofName = "";
+      document.getElementById("paymentScreenshot").value = "";
+      document.getElementById("proofPreview").classList.remove("show");
+    }
+
+    function submitSubscription(event) {
+      event.preventDefault();
+      if (!selectedCheckout) return;
+
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const email = document.getElementById("custEmail").value.trim().toLowerCase();
+      const startDate = document.getElementById("startDate").value;
+      const address = document.getElementById("custAddress").value.trim();
+      const utr = document.getElementById("utrNumber").value.trim();
+
+      if (!utr && !uploadedProofDataUrl) {
+        showStatus(
+          "⚠️",
+          "Payment Proof Required",
+          "Please enter your 12-digit UPI Transaction / UTR ID or upload the payment screenshot before submitting."
+        );
+        return;
+      }
+
+      const orderId = "SHU-" + Date.now().toString().slice(-6);
+      const proofSummary = [
+        utr ? `UTR: ${utr}` : "",
+        uploadedProofName ? `Screenshot: ${uploadedProofName}` : ""
+      ].filter(Boolean).join(" | ");
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
+        existing.unshift({
+          orderId,
+          createdAt: new Date().toLocaleString("en-IN"),
+          name,
+          phone,
+          email,
+          deliveryDate: startDate,
+          meal: `${selectedCheckout.planName} (${selectedCheckout.durationLabel})`,
+          quantity: 1,
+          totalAmount: selectedCheckout.price,
+          address,
+          notes: `Payment Proof -> ${proofSummary}`,
+          paymentStatus: "Paid (Verification Pending)",
+          deliveryStatus: "Pending",
+          paymentProofImage: uploadedProofDataUrl || ""
+        });
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(existing));
+      } catch (e) {}
+
+      document.getElementById("subscriptionForm").reset();
+      removeProof();
+      closeCheckout();
+
+      const whatsappMsg = encodeURIComponent(
+        `Hello Shuprama Kitchen! New Tiffin Subscription:\n` +
+        `Order ID: ${orderId}\n` +
+        `Name: ${name}\n` +
+        `Plan: ${selectedCheckout.planName} (${selectedCheckout.durationLabel})\n` +
+        `Amount: ₹${selectedCheckout.price}\n` +
+        `Start Date: ${startDate}\n` +
+        `Address: ${address}\n` +
+        `Payment Proof: ${proofSummary}`
+      );
+
+      showStatus(
+        "🎉",
+        "Subscription Submitted!",
+        "Your subscription and payment proof have been recorded. You can also send the confirmation directly on WhatsApp for instant activation.",
+        `
+          <div><strong>Order ID:</strong> ${orderId}</div>
+          <div><strong>Plan:</strong> ${selectedCheckout.planName} (${selectedCheckout.durationLabel})</div>
+          <div><strong>Amount Paid:</strong> ₹${selectedCheckout.price.toLocaleString("en-IN")}</div>
+          <div><strong>Proof Attached:</strong> ${proofSummary}</div>
+          <a href="https://wa.me/916387158928?text=${whatsappMsg}" target="_blank" rel="noopener"
+             style="margin-top:8px; display:inline-block; text-align:center; background:#16a34a; color:#fff; text-decoration:none; padding:9px 12px; border-radius:10px; font-weight:700;">
+            📲 Send Proof on WhatsApp
+          </a>
+        `
+      );
+    }
+
+    function showStatus(icon, title, text, detailsHtml = "") {
+      document.getElementById("statusIcon").textContent = icon;
+      document.getElementById("statusTitle").textContent = title;
+      document.getElementById("statusText").textContent = text;
+
+      const detailsBox = document.getElementById("statusDetails");
+      if (detailsHtml) {
+        detailsBox.innerHTML = detailsHtml;
+        detailsBox.style.display = "grid";
+      } else {
+        detailsBox.innerHTML = "";
+        detailsBox.style.display = "none";
+      }
+
+      document.body.style.overflow = "hidden";
+      document.getElementById("statusModal").classList.add("active");
+    }
+
+    function closeStatusModal() {
+      document.getElementById("statusModal").classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target.id === modalId) {
+        if (modalId === "checkoutModal") closeCheckout();
+        if (modalId === "statusModal") closeStatusModal();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCheckout();
+        closeStatusModal();
+      }
+    });
+  </script>
+</body>
+</html>
