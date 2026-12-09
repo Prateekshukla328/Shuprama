@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Order History - Shuprama Kitchen</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDK (Compat v10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDky00JFeTZ0pVTnLQ-LRE_0Om92ZtLJeo",
+      authDomain: "shuprama-tiffin-f6faf.firebaseapp.com",
+      databaseURL: "https://shuprama-tiffin-f6faf-default-rtdb.firebaseio.com",
+      projectId: "shuprama-tiffin-f6faf",
+      storageBucket: "shuprama-tiffin-f6faf.firebasestorage.app",
+      messagingSenderId: "513826845425",
+      appId: "1:513826845425:web:01119dda2684c74bd3af50",
+      measurementId: "G-ZT4Y0FH30W"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#FFF5F5',
+              100: '#FFE3E3',
+              200: '#FFC9C9',
+              500: '#FF6B6B',
+              600: '#FA5252',
+              700: '#E03131',
+            },
+            saffron: {
+              50: '#FFFDF0',
+              100: '#FEF3C7',
+              400: '#FECA57',
+              500: '#F59E0B',
+            },
+            cream: '#FDFBF7',
+          },
+          boxShadow: {
+            'soft': '0 14px 35px -10px rgba(28, 25, 23, 0.08), 0 4px 12px -2px rgba(255, 107, 107, 0.06)',
+            'card': '0 20px 45px -15px rgba(28, 25, 23, 0.10)',
+            'btn': '0 10px 24px -5px rgba(255, 107, 107, 0.42)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.14) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(254, 202, 87, 0.22) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(255, 107, 107, 0.08) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.10) 0px, transparent 48%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .spinner {
+      border: 2.5px solid rgba(255, 107, 107, 0.2);
+      border-top-color: #FF6B6B;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    .spinner-sm {
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Hide scrollbar for horizontal filter pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-stone-800 pb-16">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Title -->
+      <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
+        <div class="relative">
+          <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand-500 to-saffron-400 blur-sm opacity-35 group-hover:opacity-60 transition-opacity"></div>
+          <img
+            src="https://prateekshukla328.github.io/Shuprama/logo.png"
+            alt="Shuprama Kitchen Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/FF6B6B/FFFFFF?text=SK';"
+            class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm bg-brand-50"
+          />
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-base sm:text-lg text-stone-900 tracking-tight block leading-none">
+            Shuprama Kitchen
+          </span>
+          <span class="text-[11px] font-semibold text-brand-600 tracking-wide uppercase">
+            Order History
+          </span>
+        </div>
+      </a>
+
+      <!-- Navigation Actions -->
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100/80 hover:bg-brand-50 hover:text-brand-600 border border-stone-200/70 transition-all"
+        >
+          <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Order Tiffin</span>
+        </a>
+
+        <a
+          href="dashboard.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-white hover:bg-stone-50 border border-stone-200 shadow-2xs transition-all"
+        >
+          <svg class="w-4 h-4 text-stone-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span class="hidden sm:inline">Dashboard</span>
+        </a>
+
+        <button
+          id="header-logout-btn"
+          type="button"
+          onclick="logoutUser()"
+          class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition-all"
+          title="Sign Out"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          <span class="hidden md:inline">Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+
+    <!-- Page Title Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-600 text-xs font-semibold uppercase tracking-wider mb-2">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <span>Verified Account Orders</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+          My Order History
+        </h1>
+        <p class="text-stone-500 text-sm sm:text-[15px] mt-1">
+          Track your homestyle tiffin deliveries and payment status securely.
+        </p>
+      </div>
+    </div>
+
+    <!-- STATE 1: SIGN IN REQUIRED GATE (Shown when no authenticated user) -->
+    <section id="login-required-card" class="hidden bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-card p-8 sm:p-12 text-center max-w-xl mx-auto animate-fade-up">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500/15 to-saffron-400/25 border border-brand-200/60 flex items-center justify-center mx-auto mb-5 text-brand-600">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+
+      <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 mb-2">
+        Sign In Required
+      </h2>
+      <p class="text-stone-500 text-sm sm:text-base max-w-md mx-auto mb-7 leading-relaxed">
+        For your privacy and security, order history is strictly linked to your logged-in Shuprama Kitchen account. Please sign in to view your personal orders.
+      </p>
+
+      <a
+        href="login.html"
+        class="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold text-sm sm:text-base shadow-btn transition-all transform active:scale-[0.99]"
+      >
+        <span>Login to View Your Orders</span>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- STATE 2: AUTHENTICATED USER DASHBOARD & ORDER LIST -->
+    <div id="authenticated-view" class="hidden space-y-6 animate-fade-up">
+
+      <!-- Logged-in Account Identity Banner -->
+      <section class="bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-soft p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="user-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-saffron-400 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+            SK
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Logged-in Account
+              </span>
+              <span id="status-note" class="text-xs text-stone-400 truncate">Syncing your orders...</span>
+            </div>
+            <p id="logged-in-identity" class="font-display font-bold text-stone-900 text-base sm:text-lg truncate mt-1">
+              Loading account...
+            </p>
+            <p id="logged-in-sub-identity" class="text-xs text-stone-500 truncate hidden"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            id="refresh-btn"
+            onclick="fetchAndRender()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-stone-800 font-semibold text-xs sm:text-sm transition-all"
+          >
+            <svg id="refresh-icon" class="w-4 h-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="logoutUser()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 font-semibold text-xs sm:text-sm transition-all"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary Stat Pills -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Orders</span>
+          <p id="stat-total" class="font-display text-2xl font-extrabold text-stone-900 mt-1">0</p>
+        </div>
+
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Delivered</span>
+          <p id="stat-delivered" class="font-display text-2xl font-extrabold text-blue-700 mt-1">0</p>
+        </div>
+
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending</span>
+          <p id="stat-pending" class="font-display text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Unpaid / Paid</span>
+          <p class="font-display text-2xl font-extrabold text-stone-900 mt-1">
+            <span id="stat-unpaid" class="text-rose-600">0</span>
+            <span class="text-stone-300 font-normal text-lg">/</span>
+            <span id="stat-paid" class="text-emerald-600">0</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Client-Side Search & Filter Controls (Strictly scoped to logged-in user's own orders) -->
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" role="tablist" aria-label="Filter your orders">
+            <button
+              type="button"
+              data-filter="all"
+              onclick="setStatusFilter('all')"
+              class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-900 text-white shadow-2xs"
+            >
+              All Orders
+            </button>
+            <button
+              type="button"
+              data-filter="pending"
+              onclick="setStatusFilter('pending')"
+              class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+            >
+              ⏳ Pending
+            </button>
+            <button
+              type="button"
+              data-filter="delivered"
+              onclick="setStatusFilter('delivered')"
+              class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+            >
+              ✅ Delivered
+            </button>
+            <button
+              type="button"
+              data-filter="unpaid"
+              onclick="setStatusFilter('unpaid')"
+              class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+            >
+              ❌ Unpaid
+            </button>
+            <button
+              type="button"
+              data-filter="paid"
+              onclick="setStatusFilter('paid')"
+              class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+            >
+              💳 Paid
+            </button>
+          </div>
+
+          <!-- Search Within Own Orders Input -->
+          <div class="relative w-full md:w-72">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+            <input
+              type="search"
+              id="order-search-input"
+              oninput="handleSearchInput(this.value)"
+              placeholder="Search your Order ID, meal, date..."
+              class="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders Feed Container -->
+      <section id="output" class="space-y-4">
+        <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center shadow-soft">
+          <div class="spinner mx-auto mb-3"></div>
+          <p class="text-stone-500 font-medium text-sm">Fetching your personal orders...</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- INITIAL AUTH CHECK LOADING SPINNER -->
+    <div id="auth-loading-state" class="bg-white/90 rounded-3xl border border-stone-200/80 p-12 text-center shadow-soft max-w-md mx-auto">
+      <div class="spinner mx-auto mb-3"></div>
+      <p class="text-stone-600 font-medium text-sm">Verifying your account session...</p>
+    </div>
+
+  </main>
+
+  <script>
+    const CSV_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2iwLBeozD8Ajx4XVPl_07jnyYY-IRu8qZMag1aO5AO-8G5d2eLIVjVYHtaMRBizq-fH8rtDgil4vi/pub?output=csv";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const LOCAL_HISTORY_KEY = "shuprama_order_history";
+
+    const auth = firebase.auth();
+
+    // Application State
+    let currentUserAccount = null; // { uid, email, phone10 }
+    let allUserOrders = [];        // Strictly filtered orders belonging ONLY to currentUserAccount
+    let activeStatusFilter = "all";
+    let searchQuery = "";
+    let hasFetchedInitial = false;
+
+    // Normalize email for strict exact comparison
+    function normalizeEmail(email) {
+      return String(email || "").trim().toLowerCase();
+    }
+
+    // Normalize phone to last 10 digits (strips +91, spaces, dashes, etc.)
+    function normalizePhone10(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length < 10) return "";
+      return digits.slice(-10);
+    }
+
+    // Read localStorage saved user object safely
+    function getStoredLocalUser() {
+      try {
+        const raw = localStorage.getItem("user");
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        const email = normalizeEmail(parsed.email);
+        const phone10 = normalizePhone10(parsed.phone);
+        if (!email && !phone10) return null;
+        return {
+          uid: parsed.uid || "",
+          email,
+          phone10
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Resolve logged-in user from Firebase Auth + localStorage fallback
+    function resolveAuthenticatedUser(firebaseUser) {
+      const stored = getStoredLocalUser();
+
+      if (firebaseUser) {
+        const fbEmail = normalizeEmail(firebaseUser.email);
+        const fbPhone10 = normalizePhone10(firebaseUser.phoneNumber);
+        const email = fbEmail || (stored ? stored.email : "");
+        const phone10 = fbPhone10 || (stored ? stored.phone10 : "");
+
+        if (!email && !phone10) return null;
+
+        // Keep localStorage synced with verified Firebase session
+        try {
+          localStorage.setItem("user", JSON.stringify({
+            uid: firebaseUser.uid,
+            email: email,
+            phone: firebaseUser.phoneNumber || (phone10 ? `+91${phone10}` : "")
+          }));
+        } catch (e) {}
+
+        return {
+          uid: firebaseUser.uid,
+          email,
+          phone10
+        };
+      }
+
+      return stored;
+    }
+
+    // Sign out handler
+    async function logoutUser() {
+      try {
+        await auth.signOut();
+      } catch (e) {
+        console.warn("Firebase signOut error:", e);
+      }
+      try {
+        localStorage.removeItem("user");
+      } catch (e) {}
+      window.location.href = "login.html";
+    }
+
+    // Update UI view based on authentication state
+    function applyAuthUIState(user) {
+      const loadingState = document.getElementById("auth-loading-state");
+      const loginRequiredCard = document.getElementById("login-required-card");
+      const authenticatedView = document.getElementById("authenticated-view");
+      const headerLogoutBtn = document.getElementById("header-logout-btn");
+
+      loadingState.classList.add("hidden");
+
+      if (!user) {
+        currentUserAccount = null;
+        allUserOrders = [];
+        authenticatedView.classList.add("hidden");
+        headerLogoutBtn.classList.add("hidden");
+        headerLogoutBtn.classList.remove("inline-flex");
+        loginRequiredCard.classList.remove("hidden");
+        return;
+      }
+
+      currentUserAccount = user;
+      loginRequiredCard.classList.add("hidden");
+      authenticatedView.classList.remove("hidden");
+      headerLogoutBtn.classList.remove("hidden");
+      headerLogoutBtn.classList.add("inline-flex");
+
+      // Populate account identity header
+      const primaryIdentity = user.email || (user.phone10 ? `+91 ${user.phone10}` : "Verified Customer");
+      const identityEl = document.getElementById("logged-in-identity");
+      const subIdentityEl = document.getElementById("logged-in-sub-identity");
+      const avatarEl = document.getElementById("user-avatar");
+
+      identityEl.textContent = primaryIdentity;
+
+      if (user.email && user.phone10) {
+        subIdentityEl.textContent = `Linked Mobile: +91 ${user.phone10}`;
+        subIdentityEl.classList.remove("hidden");
+      } else {
+        subIdentityEl.classList.add("hidden");
+      }
+
+      const initialsSource = user.email ? user.email.replace(/[^a-zA-Z]/g, "") : "SK";
+      avatarEl.textContent = (initialsSource.slice(0, 2) || "SK").toUpperCase();
+
+      if (!hasFetchedInitial) {
+        hasFetchedInitial = true;
+        fetchAndRender();
+      }
+    }
+
+    // Listen to Firebase Auth state changes + immediate localStorage check
+    auth.onAuthStateChanged((firebaseUser) => {
+      const resolved = resolveAuthenticatedUser(firebaseUser);
+      applyAuthUIState(resolved);
+    });
+
+    // Preserved CSV parser
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = "";
+      let insideQuotes = false;
+      let i = 0;
+
+      while (i < csvText.length) {
+        const char = csvText[i];
+
+        if (char === '"') {
+          if (insideQuotes && csvText[i + 1] === '"') {
+            currentCell += '"';
+            i += 2;
+          } else {
+            insideQuotes = !insideQuotes;
+            i++;
+          }
+        } else if ((char === "," || char === "\t") && !insideQuotes) {
+          currentRow.push(currentCell);
+          currentCell = "";
+          i++;
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+          currentRow.push(currentCell);
+          if (currentRow.some((c) => String(c).trim() !== "")) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentCell = "";
+          if (csvText[i + 1] === "\n") i++;
+          i++;
+        } else {
+          currentCell += char;
+          i++;
+        }
+      }
+
+      if (currentCell || currentRow.length > 0) {
+        currentRow.push(currentCell);
+        if (currentRow.some((c) => String(c).trim() !== "")) {
+          rows.push(currentRow);
+        }
+      }
+
+      return rows;
+    }
+
+    function normalizeBoolStatus(val, truthyLabel, falsyLabel) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "true" || s === "paid" || s === "delivered" || s === "yes" || s === "1") {
+        return truthyLabel;
+      }
+      return falsyLabel;
+    }
+
+    function fromCsvRows(csvText) {
+      const rows = parseCSV(csvText);
+      const content = rows.slice(1);
+      const list = [];
+
+      content.forEach((row, idx) => {
+        if (!row[0]) return;
+        const rawDelivered = String(row[9] || "").trim();
+        const rawPaid = String(row[10] || "").trim();
+
+        list.push({
+          key: `csv_${idx}_${row[0]}_${row[6] || ""}`,
+          orderId: `ORD-${idx + 1}`,
+          timestamp: row[0] || "N/A",
+          name: row[1] || "N/A",
+          phone: normalizePhone10(row[2]),
+          orderDate: row[3] || "N/A",
+          meal: row[4] || "N/A",
+          notes: row[5] || "N/A",
+          email: normalizeEmail(row[6]),
+          address: row[7] || "N/A",
+          quantity: 1,
+          totalAmount: "",
+          delivered: normalizeBoolStatus(rawDelivered, "Delivered", "Pending"),
+          paid: normalizeBoolStatus(rawPaid, "Paid", "Not Paid"),
+          source: "CSV Sheet"
+        });
+      });
+
+      return list;
+    }
+
+    function fromScriptOrders(orders) {
+      if (!Array.isArray(orders)) return [];
+      return orders.map((o, idx) => ({
+        key: o.orderId || `script_${idx}_${o.phone || o.email}`,
+        orderId: o.orderId || `SHU-${idx + 1}`,
+        timestamp: o.submittedAt || o.createdAt || "N/A",
+        name: o.name || "N/A",
+        phone: normalizePhone10(o.phone),
+        orderDate: o.deliveryDate || "N/A",
+        meal: o.meal || "N/A",
+        notes: o.notes || "N/A",
+        email: normalizeEmail(o.email),
+        address: o.address || "N/A",
+        quantity: Number(o.quantity || 1),
+        totalAmount: o.totalAmount ?? "",
+        delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
+        paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid"),
+        source: "Apps Script"
+      }));
+    }
+
+    function getLocalHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalHistory(list) {
+      try {
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function fromLocalOrders(orders) {
+      return orders.map((o, idx) => ({
+        key: o.orderId || `local_${idx}`,
+        orderId: o.orderId || `LOCAL-${idx + 1}`,
+        timestamp: o.createdAt || "N/A",
+        name: o.name || "N/A",
+        phone: normalizePhone10(o.phone),
+        orderDate: o.deliveryDate || "N/A",
+        meal: o.meal || "N/A",
+        notes: o.notes || "N/A",
+        email: normalizeEmail(o.email),
+        address: o.address || "N/A",
+        quantity: Number(o.quantity || 1),
+        totalAmount: o.totalAmount ?? "",
+        delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
+        paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid"),
+        source: "Local"
+      }));
+    }
+
+    /**
+     * STRICT SECURITY MATCHING:
+     * Never falls back to returning all orders when fields are empty.
+     * Only matches orders belonging to the currently logged-in user's exact email or 10-digit phone.
+     */
+    function belongsToLoggedInUser(orderItem) {
+      if (!currentUserAccount) return false;
+
+      const userEmail = currentUserAccount.email;
+      const userPhone10 = currentUserAccount.phone10;
+
+      if (!userEmail && !userPhone10) return false;
+
+      const orderEmail = normalizeEmail(orderItem.email);
+      const orderPhone10 = normalizePhone10(orderItem.phone);
+
+      const emailMatches = Boolean(userEmail && orderEmail && userEmail === orderEmail);
+      const phoneMatches = Boolean(userPhone10 && orderPhone10 && userPhone10 === orderPhone10);
+
+      return emailMatches || phoneMatches;
+    }
+
+    // Update Summary Stats for Logged-in User
+    function updateSummaryStats(orders) {
+      const total = orders.length;
+      const delivered = orders.filter(o => o.delivered === "Delivered").length;
+      const pending = orders.filter(o => o.delivered !== "Delivered").length;
+      const paid = orders.filter(o => o.paid === "Paid").length;
+      const unpaid = orders.filter(o => o.paid !== "Paid").length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-delivered").textContent = delivered;
+      document.getElementById("stat-pending").textContent = pending;
+      document.getElementById("stat-unpaid").textContent = unpaid;
+      document.getElementById("stat-paid").textContent = paid;
+    }
+
+    // Set active filter pill ("all", "pending", "delivered", "unpaid", "paid")
+    function setStatusFilter(filterKey) {
+      activeStatusFilter = filterKey;
+
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        const isSelected = pill.getAttribute("data-filter") === filterKey;
+        if (isSelected) {
+          pill.className = "filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-900 text-white shadow-2xs";
+        } else {
+          pill.className = "filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-stone-100 text-stone-600 hover:bg-stone-200/70";
+        }
+      });
+
+      renderFilteredOrders();
+    }
+
+    // Handle search input within logged-in user's own orders
+    function handleSearchInput(value) {
+      searchQuery = String(value || "").trim().toLowerCase();
+      renderFilteredOrders();
+    }
+
+    // Escape HTML to prevent XSS from user-entered notes/addresses
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Render filtered list from allUserOrders
+    function renderFilteredOrders() {
+      const outputEl = document.getElementById("output");
+
+      let filtered = allUserOrders.filter((ord) => {
+        if (activeStatusFilter === "delivered" && ord.delivered !== "Delivered") return false;
+        if (activeStatusFilter === "pending" && ord.delivered === "Delivered") return false;
+        if (activeStatusFilter === "paid" && ord.paid !== "Paid") return false;
+        if (activeStatusFilter === "unpaid" && ord.paid === "Paid") return false;
+
+        if (searchQuery) {
+          const haystack = `${ord.orderId} ${ord.meal} ${ord.orderDate} ${ord.timestamp} ${ord.address} ${ord.notes}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+
+        return true;
+      });
+
+      if (!allUserOrders.length) {
+        const accountLabel = currentUserAccount?.email || (currentUserAccount?.phone10 ? `+91 ${currentUserAccount.phone10}` : "your account");
+        outputEl.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 sm:p-12 text-center shadow-soft animate-fade-up">
+            <div class="w-14 h-14 rounded-2xl bg-saffron-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+              🍱
+            </div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-stone-900 mb-1.5">
+              No Orders Found Yet
+            </h3>
+            <p class="text-stone-500 text-sm max-w-md mx-auto mb-6">
+              We couldn't find any orders linked to <span class="font-semibold text-stone-700">${escapeHtml(accountLabel)}</span>. Ready to order a fresh homestyle tiffin?
+            </p>
+            <a
+              href="index.html"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold text-sm shadow-btn transition-all"
+            >
+              <span>Order Your First Tiffin</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      if (!filtered.length) {
+        outputEl.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center shadow-soft animate-fade-up">
+            <p class="text-stone-600 font-semibold text-base mb-1">No matching orders in this filter</p>
+            <p class="text-stone-400 text-sm mb-4">Try clearing your search or switching back to "All Orders".</p>
+            <button
+              type="button"
+              onclick="setStatusFilter('all'); document.getElementById('order-search-input').value=''; handleSearchInput('');"
+              class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors"
+            >
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      outputEl.innerHTML = filtered
+        .map((ord, idx) => {
+          const isPaid = ord.paid === "Paid";
+          const isDelivered = ord.delivered === "Delivered";
+          const nextPaid = isPaid ? "Not Paid" : "Paid";
+          const nextDelivered = isDelivered ? "Pending" : "Delivered";
+
+          return `
+            <article class="bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 p-5 sm:p-6 shadow-soft hover:border-brand-200/80 transition-all duration-200 space-y-4 animate-fade-up">
+              <!-- Card Header: Order ID + Status Badges -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-stone-100">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 font-display font-bold text-xs flex items-center justify-center border border-brand-100">
+                    #${idx + 1}
+                  </span>
+                  <div>
+                    <span class="font-display font-extrabold text-stone-900 text-base sm:text-lg tracking-tight">
+                      ${escapeHtml(ord.orderId)}
+                    </span>
+                    <span class="block text-[11px] text-stone-400">
+                      Booked: ${escapeHtml(ord.timestamp)}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                    isDelivered
+                      ? "bg-blue-50 text-blue-700 border border-blue-200/80"
+                      : "bg-amber-50 text-amber-700 border border-amber-200/80"
+                  }">
+                    ${isDelivered ? "✅ Delivered" : "⏳ Pending"}
+                  </span>
+
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                    isPaid
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                      : "bg-rose-50 text-rose-700 border border-rose-200/80"
+                  }">
+                    ${isPaid ? "✅ Paid" : "❌ Not Paid"}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Meal & Amount Highlight Strip -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-brand-50/70 via-saffron-50/70 to-stone-50 rounded-2xl p-3.5 sm:p-4 border border-brand-100/60">
+                <div class="flex items-start sm:items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-white shadow-2xs border border-brand-100 flex items-center justify-center text-lg shrink-0">
+                    🍛
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 block">
+                      Tiffin / Meal Selection
+                    </span>
+                    <p class="font-display font-bold text-stone-900 text-sm sm:text-base">
+                      ${escapeHtml(ord.meal)} <span class="text-brand-600">× ${escapeHtml(ord.quantity)}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-brand-100/60">
+                  <div class="text-left sm:text-right">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">
+                      Delivery Date
+                    </span>
+                    <span class="text-xs sm:text-sm font-bold text-stone-800">
+                      ${escapeHtml(ord.orderDate)}
+                    </span>
+                  </div>
+
+                  ${
+                    ord.totalAmount !== ""
+                      ? `<div class="text-right pl-3 border-l border-brand-200/60">
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">
+                            Total
+                          </span>
+                          <span class="font-display font-extrabold text-base sm:text-lg text-stone-900">
+                            ₹${escapeHtml(ord.totalAmount)}
+                          </span>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              </div>
+
+              <!-- Order Details Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm text-stone-600">
+                <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block mb-0.5">Customer Name</span>
+                  <span class="font-semibold text-stone-800">${escapeHtml(ord.name)}</span>
+                </div>
+
+                <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block mb-0.5">Account Email</span>
+                  <span class="font-semibold text-stone-800 break-all">${escapeHtml(ord.email || "N/A")}</span>
+                </div>
+
+                <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block mb-0.5">Phone Number</span>
+                  <span class="font-semibold text-stone-800">${escapeHtml(ord.phone ? `+91 ${ord.phone}` : "N/A")}</span>
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-3 bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block mb-0.5">Delivery Address</span>
+                  <span class="font-medium text-stone-800">${escapeHtml(ord.address)}</span>
+                </div>
+
+                ${
+                  ord.notes && ord.notes !== "N/A"
+                    ? `<div class="sm:col-span-2 lg:col-span-3 bg-amber-50/60 rounded-xl p-3 border border-amber-200/60">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 block mb-0.5">Special Instructions</span>
+                        <span class="font-medium text-stone-800">${escapeHtml(ord.notes)}</span>
+                      </div>`
+                    : ""
+                }
+              </div>
+
+              <!-- Interactive Status Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                <span class="text-[11px] font-medium text-stone-400">
+                  Quick Status Update
+                </span>
+
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onclick="toggleMark('${escapeHtml(ord.orderId)}', 'paid', '${nextPaid}', this)"
+                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                      isPaid
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                        : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
+                    }"
+                  >
+                    <span>${isPaid ? "✓ Paid (Mark Not Paid)" : "Mark Paid"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="toggleMark('${escapeHtml(ord.orderId)}', 'delivered', '${nextDelivered}', this)"
+                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                      isDelivered
+                        ? "bg-blue-600 hover:bg-blue-700 text-white shadow-2xs"
+                        : "bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200"
+                    }"
+                  >
+                    <span>${isDelivered ? "✓ Delivered (Mark Pending)" : "Mark Delivered"}</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // Toggle Paid / Delivered status with immediate UI feedback & Apps Script sync
+    async function toggleMark(orderId, markType, nextLabel, btnEl) {
+      if (!currentUserAccount) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.style.opacity = "0.75";
+      }
+
+      // 1. Update local storage history if present
+      const localList = getLocalHistory();
+      const nextLocal = localList.map((item) => {
+        if (item.orderId === orderId) {
+          const updated = { ...item };
+          if (markType === "paid") {
+            updated.paymentStatus = nextLabel === "Paid" ? "Paid" : "Unpaid";
+          } else {
+            updated.deliveryStatus = nextLabel === "Delivered" ? "Delivered" : "Pending";
+          }
+          return updated;
+        }
+        return item;
+      });
+      saveLocalHistory(nextLocal);
+
+      // 2. Optimistically update in-memory state immediately for snappy UX
+      allUserOrders = allUserOrders.map((ord) => {
+        if (ord.orderId === orderId) {
+          return {
+            ...ord,
+            paid: markType === "paid" ? nextLabel : ord.paid,
+            delivered: markType === "delivered" ? nextLabel : ord.delivered
+          };
+        }
+        return ord;
+      });
+      updateSummaryStats(allUserOrders);
+      renderFilteredOrders();
+
+      // 3. Push status update to Apps Script if configured
+      if (APPS_SCRIPT_URL && orderId) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateStatus",
+              orderId: orderId,
+              paymentStatus: markType === "paid" ? (nextLabel === "Paid" ? "Paid" : "Unpaid") : undefined,
+              deliveryStatus: markType === "delivered" ? nextLabel : undefined
+            })
+          });
+        } catch (e) {}
+      }
+
+      setTimeout(fetchAndRender, 450);
+    }
+
+    // Fetch orders from all sources and strictly scope to currentUserAccount
+    async function fetchAndRender() {
+      if (!currentUserAccount) return;
+
+      const statusNote = document.getElementById("status-note");
+      const refreshIcon = document.getElementById("refresh-icon");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+      if (statusNote) statusNote.textContent = "Syncing your orders...";
+
+      const merged = [];
+      const seenKeys = new Set();
+
+      function addUniqueScoped(list) {
+        list.forEach((item) => {
+          // Enforce strict logged-in user match before adding
+          if (!belongsToLoggedInUser(item)) return;
+
+          const uniqueKey = `${item.orderId}_${item.email}_${item.phone}_${item.timestamp}`;
+          if (!seenKeys.has(uniqueKey)) {
+            seenKeys.add(uniqueKey);
+            merged.push(item);
+          }
+        });
+      }
+
+      // 1. Local storage orders (strictly filtered)
+      addUniqueScoped(fromLocalOrders(getLocalHistory()));
+
+      // 2. Google Sheets CSV (strictly filtered)
+      if (CSV_SHEET_URL) {
+        try {
+          const csvRes = await fetch(CSV_SHEET_URL);
+          if (csvRes.ok) {
+            const csvText = await csvRes.text();
+            addUniqueScoped(fromCsvRows(csvText));
+          }
+        } catch (e) {}
+      }
+
+      // 3. Apps Script endpoint (pass logged-in email/phone & strictly filter response)
+      if (APPS_SCRIPT_URL) {
+        try {
+          const url = new URL(APPS_SCRIPT_URL);
+          if (currentUserAccount.email) {
+            url.searchParams.set("email", currentUserAccount.email);
+          }
+          if (currentUserAccount.phone10) {
+            url.searchParams.set("phone", currentUserAccount.phone10);
+          }
+          const sRes = await fetch(url.toString());
+          const sData = await sRes.json();
+          if (sData && sData.success && Array.isArray(sData.orders)) {
+            addUniqueScoped(fromScriptOrders(sData.orders));
+          }
+        } catch (e) {}
+      }
+
+      allUserOrders = merged;
+      updateSummaryStats(allUserOrders);
+      renderFilteredOrders();
+
+      if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+      if (statusNote) {
+        statusNote.textContent = `${allUserOrders.length} personal order(s) synced`;
+      }
+    }
+  </script>
+</body>
+</html>
