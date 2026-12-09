@@ -3,72 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Order History</title>
+  <title>My Order History - Shuprama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --muted: #f1f5f9;
+      --text: #0f172a;
+      --subtext: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e2e8f0;
+      --paid-bg: #f0fdf4;
+      --paid-text: #15803d;
+      --unpaid-bg: #fef2f2;
+      --unpaid-text: #b91c1c;
+      --deliv-bg: #eff6ff;
+      --deliv-text: #1d4ed8;
+      --pend-bg: #fff7ed;
+      --pend-text: #c2410c;
+      --radius: 18px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #fff8dc;
-      margin: 0;
-      padding: 0;
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(79, 70, 229, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 28px 16px 60px;
+      line-height: 1.55;
     }
-    header {
-      background-color: #e53935;
-      color: white;
-      padding: 16px;
-      text-align: center;
-      font-size: 24px;
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
     }
-    .container {
-      padding: 20px;
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .order-box {
-      background-color: #fff3e0;
-      border: 1px solid #fbc02d;
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 15px;
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.05rem);
     }
-    .order-box strong {
-      display: block;
-      margin-bottom: 6px;
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
     }
+
     .back-link {
-      color: #d32f2f;
       text-decoration: none;
-      display: inline-block;
-      margin-top: 20px;
-      font-weight: bold;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      transition: 0.2s ease;
     }
-    .no-orders {
+
+    .back-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .lookup-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field input {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-paid {
+      background: var(--paid-bg);
+      color: var(--paid-text);
+      border-color: #bbf7d0;
+    }
+
+    .btn-paid.active {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-delivered {
+      background: var(--deliv-bg);
+      color: var(--deliv-text);
+      border-color: #bfdbfe;
+    }
+
+    .btn-delivered.active {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--subtext);
+    }
+
+    .orders-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 20px;
-      background-color: #ffcdd2;
-      border-left: 5px solid red;
-      font-weight: bold;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
     }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
     .serial {
-      font-size: 18px;
-      margin-bottom: 10px;
-      color: #e65100;
-      font-weight: bold;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-paid { background: var(--paid-bg); color: var(--paid-text); }
+    .badge-unpaid { background: var(--unpaid-bg); color: var(--unpaid-text); }
+    .badge-delivered { background: var(--deliv-bg); color: var(--deliv-text); }
+    .badge-pending { background: var(--pend-bg); color: var(--pend-text); }
+
+    .order-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px 16px;
+      font-size: 0.92rem;
+      color: var(--subtext);
+    }
+
+    .order-meta strong { color: var(--text); }
+
+    .order-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--subtext);
+      font-weight: 500;
+    }
+
+    @media (max-width: 680px) {
+      .lookup-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>🛒 My Order History</header>
-  <div class="container">
-    <div id="output">Loading orders...</div>
-    <a class="back-link" href="dashboard.html">← Back to Dashboard</a>
+  <div class="wrap">
+    <div class="top-bar">
+      <h1>🛒 My Order History</h1>
+      <div class="nav-actions">
+        <a class="back-link" href="index.html">← Order Page</a>
+        <a class="back-link" href="dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <section class="card">
+      <form id="lookup-form" class="lookup-form">
+        <div class="field">
+          <label for="lookup-email">Email Address</label>
+          <input id="lookup-email" name="email" type="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="lookup-phone">Phone Number</label>
+          <input id="lookup-phone" name="phone" type="tel" maxlength="10" placeholder="10-digit mobile number" />
+        </div>
+        <button type="submit" class="btn btn-primary">Load Orders</button>
+      </form>
+      <p id="status-note" class="status-note">Enter Email or Phone Number to fetch your orders.</p>
+    </section>
+
+    <section id="output" class="orders-list">
+      <div class="card empty-state">Loading orders...</div>
+    </section>
   </div>
 
   <script>
-    const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2iwLBeozD8Ajx4XVPl_07jnyYY-IRu8qZMag1aO5AO-8G5d2eLIVjVYHtaMRBizq-fH8rtDgil4vi/pub?output=csv";
-    const user = JSON.parse(localStorage.getItem("user"));
-    const userEmail = user?.email?.trim().toLowerCase() || "not found";
+    const CSV_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2iwLBeozD8Ajx4XVPl_07jnyYY-IRu8qZMag1aO5AO-8G5d2eLIVjVYHtaMRBizq-fH8rtDgil4vi/pub?output=csv";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const LOCAL_HISTORY_KEY = "shuprama_order_history";
+
+    const lookupForm = document.getElementById("lookup-form");
+    const emailInput = document.getElementById("lookup-email");
+    const phoneInput = document.getElementById("lookup-phone");
+    const statusNote = document.getElementById("status-note");
+    const outputEl = document.getElementById("output");
 
     function parseCSV(csvText) {
       const rows = [];
       let currentRow = [];
-      let currentCell = '';
+      let currentCell = "";
       let insideQuotes = false;
       let i = 0;
 
@@ -83,16 +306,18 @@
             insideQuotes = !insideQuotes;
             i++;
           }
-        } else if ((char === ',' || char === '\t') && !insideQuotes) {
+        } else if ((char === "," || char === "\t") && !insideQuotes) {
           currentRow.push(currentCell);
-          currentCell = '';
+          currentCell = "";
           i++;
-        } else if ((char === '\n' || char === '\r') && !insideQuotes) {
-          if (currentCell || currentCell === '') currentRow.push(currentCell);
-          if (currentRow.length > 1) rows.push(currentRow);
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+          currentRow.push(currentCell);
+          if (currentRow.some((c) => String(c).trim() !== "")) {
+            rows.push(currentRow);
+          }
           currentRow = [];
-          currentCell = '';
-          if (csvText[i + 1] === '\n') i++;
+          currentCell = "";
+          if (csvText[i + 1] === "\n") i++;
           i++;
         } else {
           currentCell += char;
@@ -100,50 +325,287 @@
         }
       }
 
-      if (currentCell) currentRow.push(currentCell);
-      if (currentRow.length > 1) rows.push(currentRow);
+      if (currentCell || currentRow.length > 0) {
+        currentRow.push(currentCell);
+        if (currentRow.some((c) => String(c).trim() !== "")) {
+          rows.push(currentRow);
+        }
+      }
+
       return rows;
     }
 
-    fetch(sheetURL)
-      .then(res => res.text())
-      .then(csv => {
-        const rows = parseCSV(csv);
-        const content = rows.slice(1);
-        let found = false;
-        let html = "";
-        let serial = 1;
+    function normalizeBoolStatus(val, truthyLabel, falsyLabel) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "true" || s === "paid" || s === "delivered" || s === "yes" || s === "1") {
+        return truthyLabel;
+      }
+      return falsyLabel;
+    }
 
-        content.forEach(row => {
-          const email = row[6]?.trim().toLowerCase(); // Column G = Email
-          if (email === userEmail && row[0]) {
-            found = true;
-            html += `
-              <div class="order-box">
-                <div class="serial">Sr. No. ${serial++}</div>
-                <strong>Timestamp:</strong> ${row[0] || "N/A"}
-                <strong>Email:</strong> ${email}
-                <strong>Name:</strong> ${row[1] || "N/A"}
-                <strong>Phone Number:</strong> ${row[2] || "N/A"}
-                <strong>Date of Order:</strong> ${row[3] || "N/A"}
-                <strong>Tiffin Type:</strong> ${row[4] || "N/A"}
-                <strong>Special Instructions:</strong> ${row[5] || "N/A"}
-                <strong>Address:</strong> ${row[7] || "N/A"}
-                <strong>Delivery Status:</strong> ${row[9] === "TRUE" ? "✅ Delivered" : "⏳ Pending"}
-                <strong>Payment Status:</strong> ${row[10] === "TRUE" ? "✅ Paid" : "❌ Not Paid"}
+    function fromCsvRows(csvText) {
+      const rows = parseCSV(csvText);
+      const content = rows.slice(1);
+      const list = [];
+
+      content.forEach((row, idx) => {
+        if (!row[0]) return;
+        const rawDelivered = String(row[9] || "").trim();
+        const rawPaid = String(row[10] || "").trim();
+
+        list.push({
+          key: `csv_${idx}_${row[0]}_${row[6] || ""}`,
+          orderId: `ORD-${idx + 1}`,
+          timestamp: row[0] || "N/A",
+          name: row[1] || "N/A",
+          phone: String(row[2] || "").replace(/\D/g, ""),
+          orderDate: row[3] || "N/A",
+          meal: row[4] || "N/A",
+          notes: row[5] || "N/A",
+          email: String(row[6] || "").trim().toLowerCase(),
+          address: row[7] || "N/A",
+          quantity: 1,
+          totalAmount: "",
+          delivered: normalizeBoolStatus(rawDelivered, "Delivered", "Pending"),
+          paid: normalizeBoolStatus(rawPaid, "Paid", "Not Paid"),
+          source: "CSV Sheet"
+        });
+      });
+
+      return list;
+    }
+
+    function fromScriptOrders(orders) {
+      if (!Array.isArray(orders)) return [];
+      return orders.map((o, idx) => ({
+        key: o.orderId || `script_${idx}_${o.phone || o.email}`,
+        orderId: o.orderId || `SHU-${idx + 1}`,
+        timestamp: o.submittedAt || o.createdAt || "N/A",
+        name: o.name || "N/A",
+        phone: String(o.phone || "").replace(/\D/g, ""),
+        orderDate: o.deliveryDate || "N/A",
+        meal: o.meal || "N/A",
+        notes: o.notes || "N/A",
+        email: String(o.email || "").trim().toLowerCase(),
+        address: o.address || "N/A",
+        quantity: Number(o.quantity || 1),
+        totalAmount: o.totalAmount ?? "",
+        delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
+        paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid"),
+        source: "Apps Script"
+      }));
+    }
+
+    function getLocalHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalHistory(list) {
+      try {
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function fromLocalOrders(orders) {
+      return orders.map((o, idx) => ({
+        key: o.orderId || `local_${idx}`,
+        orderId: o.orderId || `LOCAL-${idx + 1}`,
+        timestamp: o.createdAt || "N/A",
+        name: o.name || "N/A",
+        phone: String(o.phone || "").replace(/\D/g, ""),
+        orderDate: o.deliveryDate || "N/A",
+        meal: o.meal || "N/A",
+        notes: o.notes || "N/A",
+        email: String(o.email || "").trim().toLowerCase(),
+        address: o.address || "N/A",
+        quantity: Number(o.quantity || 1),
+        totalAmount: o.totalAmount ?? "",
+        delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
+        paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid"),
+        source: "Local"
+      }));
+    }
+
+    function matchesContact(item, queryEmail, queryPhone) {
+      const cleanEmail = String(queryEmail || "").trim().toLowerCase();
+      const cleanPhone = String(queryPhone || "").replace(/\D/g, "");
+      if (!cleanEmail && !cleanPhone) return true;
+
+      const emailMatch = cleanEmail && item.email === cleanEmail;
+      const phoneMatch = cleanPhone && item.phone === cleanPhone;
+      return Boolean(emailMatch || phoneMatch);
+    }
+
+    function renderList(items) {
+      if (!items.length) {
+        outputEl.innerHTML = `<div class="card empty-state">❌ No matching orders found for your Email or Phone Number.</div>`;
+        return;
+      }
+
+      outputEl.innerHTML = items
+        .map((ord, idx) => {
+          const isPaid = ord.paid === "Paid";
+          const isDelivered = ord.delivered === "Delivered";
+          const nextPaid = isPaid ? "Not Paid" : "Paid";
+          const nextDelivered = isDelivered ? "Pending" : "Delivered";
+
+          return `
+            <article class="order-card">
+              <div class="order-top">
+                <span class="serial">Sr. No. ${idx + 1} • ${ord.orderId}</span>
+                <div class="badges">
+                  <span class="badge ${isDelivered ? "badge-delivered" : "badge-pending"}">
+                    ${isDelivered ? "✅ Delivered" : "⏳ Pending"}
+                  </span>
+                  <span class="badge ${isPaid ? "badge-paid" : "badge-unpaid"}">
+                    ${isPaid ? "✅ Paid" : "❌ Not Paid"}
+                  </span>
+                </div>
               </div>
-            `;
+
+              <div class="order-meta">
+                <div><strong>Timestamp:</strong> ${ord.timestamp}</div>
+                <div><strong>Name:</strong> ${ord.name}</div>
+                <div><strong>Email:</strong> ${ord.email || "N/A"}</div>
+                <div><strong>Phone Number:</strong> ${ord.phone || "N/A"}</div>
+                <div><strong>Date of Order:</strong> ${ord.orderDate}</div>
+                <div><strong>Meal / Tiffin:</strong> ${ord.meal} × ${ord.quantity}</div>
+                ${ord.totalAmount !== "" ? `<div><strong>Total Amount:</strong> ₹${ord.totalAmount}</div>` : ""}
+                <div style="grid-column: 1 / -1;"><strong>Address:</strong> ${ord.address}</div>
+                <div style="grid-column: 1 / -1;"><strong>Special Instructions:</strong> ${ord.notes}</div>
+              </div>
+
+              <div class="order-actions">
+                <button
+                  type="button"
+                  class="btn btn-paid ${isPaid ? "active" : ""}"
+                  onclick="toggleMark('${ord.orderId}', 'paid', '${nextPaid}')"
+                >
+                  ${isPaid ? "✓ Paid (Mark Not Paid)" : "Mark Paid"}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-delivered ${isDelivered ? "active" : ""}"
+                  onclick="toggleMark('${ord.orderId}', 'delivered', '${nextDelivered}')"
+                >
+                  ${isDelivered ? "✓ Delivered (Mark Pending)" : "Mark Delivered"}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function toggleMark(orderId, markType, nextLabel) {
+      // Update local storage history if present
+      const localList = getLocalHistory();
+      const nextLocal = localList.map((item) => {
+        if (item.orderId === orderId) {
+          const updated = { ...item };
+          if (markType === "paid") {
+            updated.paymentStatus = nextLabel === "Paid" ? "Paid" : "Unpaid";
+          } else {
+            updated.deliveryStatus = nextLabel === "Delivered" ? "Delivered" : "Pending";
+          }
+          return updated;
+        }
+        return item;
+      });
+      saveLocalHistory(nextLocal);
+
+      // Push status update to Apps Script if configured
+      if (APPS_SCRIPT_URL && orderId) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateStatus",
+              orderId: orderId,
+              paymentStatus: markType === "paid" ? (nextLabel === "Paid" ? "Paid" : "Unpaid") : undefined,
+              deliveryStatus: markType === "delivered" ? nextLabel : undefined
+            })
+          });
+        } catch (e) {}
+      }
+
+      setTimeout(fetchAndRender, 300);
+    }
+
+    async function fetchAndRender() {
+      const qEmail = emailInput.value.trim().toLowerCase();
+      const qPhone = phoneInput.value.trim();
+
+      const merged = [];
+      const seenKeys = new Set();
+
+      function addUnique(list) {
+        list.forEach((item) => {
+          if (!matchesContact(item, qEmail, qPhone)) return;
+          const uniqueKey = `${item.orderId}_${item.email}_${item.phone}_${item.timestamp}`;
+          if (!seenKeys.has(uniqueKey)) {
+            seenKeys.add(uniqueKey);
+            merged.push(item);
           }
         });
+      }
 
-        document.getElementById("output").innerHTML = found
-          ? html
-          : '<div class="no-orders">❌ No matching orders found for your email.</div>';
-      })
-      .catch(err => {
-        document.getElementById("output").innerHTML = "<div class='no-orders'>⚠️ Failed to load data.</div>";
-        console.error(err);
-      });
+      // 1. Local storage orders
+      addUnique(fromLocalOrders(getLocalHistory()));
+
+      // 2. Old CSV Sheet
+      if (CSV_SHEET_URL) {
+        try {
+          const csvRes = await fetch(CSV_SHEET_URL);
+          if (csvRes.ok) {
+            const csvText = await csvRes.text();
+            addUnique(fromCsvRows(csvText));
+          }
+        } catch (e) {}
+      }
+
+      // 3. Apps Script endpoint (by email/phone)
+      if (APPS_SCRIPT_URL) {
+        try {
+          const url = new URL(APPS_SCRIPT_URL);
+          if (qEmail) url.searchParams.set("email", qEmail);
+          if (qPhone) url.searchParams.set("phone", qPhone);
+          const sRes = await fetch(url.toString());
+          const sData = await sRes.json();
+          if (sData && sData.success && Array.isArray(sData.orders)) {
+            addUnique(fromScriptOrders(sData.orders));
+          }
+        } catch (e) {}
+      }
+
+      statusNote.textContent =
+        qEmail || qPhone
+          ? `Showing orders for ${[qEmail, qPhone].filter(Boolean).join(" / ")} (${merged.length} found).`
+          : `Showing ${merged.length} order(s).`;
+
+      renderList(merged);
+    }
+
+    lookupForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      fetchAndRender();
+    });
+
+    // Pre-fill from localStorage user if available
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user") || "null");
+      if (savedUser?.email) emailInput.value = savedUser.email;
+      if (savedUser?.phone) phoneInput.value = savedUser.phone;
+    } catch (e) {}
+
+    fetchAndRender();
   </script>
 </body>
 </html>
