@@ -4,16 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - Shuprama Kitchen</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase SDK (Compat v10.12.2 - Preserved) -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
@@ -32,791 +27,653 @@
     }
   </script>
 
-  <!-- Tailwind Custom Configuration -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#FFF5F2',
-              100: '#FFE8E0',
-              200: '#FFD0C2',
-              500: '#FF5A36',
-              600: '#E84723',
-              700: '#C53515',
-            },
-            saffron: {
-              50: '#FFFBEB',
-              100: '#FEF3C7',
-              400: '#FBBF24',
-              500: '#F59E0B',
-            },
-            cream: '#FDFBF7',
-          },
-          boxShadow: {
-            'card': '0 24px 60px -15px rgba(28, 25, 23, 0.12), 0 4px 16px -2px rgba(255, 90, 54, 0.06)',
-            'btn': '0 10px 25px -5px rgba(255, 90, 54, 0.4)',
-            'btn-hover': '0 14px 30px -5px rgba(232, 71, 35, 0.5)',
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    /* Smooth animations and subtle organic background styling */
+    :root {
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-soft: #fff8f1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --accent: #f59e0b;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --border: #f1e6d8;
+      --radius: 26px;
+      --shadow: 0 22px 50px -15px rgba(234, 88, 12, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background-color: #FDFBF7;
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(255, 90, 54, 0.14) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.18) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(255, 90, 54, 0.10) 0px, transparent 50%),
-        radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.12) 0px, transparent 50%);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* Subtle floating animation for decorative blobs */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-16px) scale(1.03); }
-    }
-    .blob-animate {
-      animation: floatSlow 9s ease-in-out infinite;
-    }
-    .blob-animate-delayed {
-      animation: floatSlow 11s ease-in-out 2s infinite;
-    }
-
-    /* Fade slide transition for tab switches and alerts */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-panel {
-      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Custom spinner */
-    .spinner {
-      border: 2.5px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      animation: spin 0.75s linear infinite;
-      display: inline-block;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Keep reCAPTCHA centered and responsive on narrow viewports */
-    #recaptcha-container {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(251, 146, 60, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 90%, rgba(245, 158, 11, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
+      align-items: center;
       justify-content: center;
-      overflow-x: auto;
-      padding: 4px 0;
+      padding: 20px 14px;
+      line-height: 1.5;
     }
-    @media (max-width: 380px) {
-      #recaptcha-container > div {
-        transform: scale(0.88);
-        transform-origin: center;
-      }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 450px;
+      padding: 34px 28px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fed7aa;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.18);
+      margin-bottom: 12px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background: #fff1e6;
+      color: var(--primary-dark);
+      border: 1px solid #fed7aa;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Active Session Box */
+    .session-box {
+      display: none;
+      background: var(--green-soft);
+      border: 1px solid #bbf7d0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .session-box.show {
+      display: block;
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .session-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .session-email {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .session-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .session-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .btn-go-home {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-go-orders {
+      background: #fff;
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .btn-signout {
+      grid-column: 1 / -1;
+      background: transparent;
+      color: var(--red);
+      border-color: #fecaca;
+      margin-top: 2px;
+    }
+
+    /* Alerts */
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Google Sign-In Button */
+    .google-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .google-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .google-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Segmented Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f3ece2;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Form */
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #f8fafc;
+      transition: 0.2s ease;
+    }
+
+    .input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .forgot-row {
+      text-align: right;
+      margin-top: -6px;
+      margin-bottom: 16px;
+    }
+
+    .forgot-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #f97316);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.24);
+      transition: 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-note a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
     }
   </style>
 </head>
+<body>
 
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden text-stone-800">
+  <main class="auth-card">
+    <img src="https://prateekshukla328.github.io/Shuprama/logo.png" alt="Shuprama Kitchen Logo" class="logo" />
+    <div><span class="tag-pill">Homestyle Tiffin &amp; Kitchen</span></div>
+    <h1 id="pageHeading">Welcome Back</h1>
+    <p class="subtitle" id="pageSubtitle">Sign in to manage your Shuprama Kitchen tiffins</p>
 
-  <!-- Decorative Warm Ambient Shapes -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-    <div class="blob-animate absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-br from-brand-500/20 to-saffron-400/20 blur-3xl"></div>
-    <div class="blob-animate-delayed absolute -bottom-24 -right-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-gradient-to-tr from-saffron-500/20 to-brand-500/15 blur-3xl"></div>
-  </div>
-
-  <!-- Main Card Container -->
-  <main class="relative z-10 w-full max-w-[460px] bg-white/95 backdrop-blur-xl rounded-3xl shadow-card border border-stone-200/80 p-6 sm:p-9 transition-all duration-300">
-    
-    <!-- Brand Header -->
-    <div class="text-center mb-6">
-      <div class="relative inline-block mb-3.5">
-        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand-500 to-saffron-400 blur-md opacity-30 scale-110"></div>
-        <img 
-          src="https://prateekshukla328.github.io/Shuprama/logo.png" 
-          alt="Shuprama Kitchen Logo" 
-          onerror="this.onerror=null;this.src='https://placehold.co/96x96/FF5A36/FFFFFF?text=SK';"
-          class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-[3px] border-white shadow-md mx-auto bg-brand-50"
-        />
+    <!-- Active Logged-In User Card (Shows only current user's email) -->
+    <div id="sessionBox" class="session-box">
+      <div class="session-top">
+        <span class="session-badge">● Signed In Account</span>
       </div>
-
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-600 text-xs font-semibold tracking-wide uppercase mb-2">
-        <span>Homestyle Tiffin & Kitchen</span>
-      </div>
-
-      <h1 id="page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-        Welcome Back
-      </h1>
-      <p id="page-subtitle" class="text-stone-500 text-sm sm:text-[15px] mt-1">
-        Sign in to your Shuprama Kitchen account
-      </p>
-    </div>
-
-    <!-- Alert Banners (Success & Error) -->
-    <div id="alert-container" class="space-y-2.5 mb-5 empty:hidden">
-      <!-- Protocol Warning Banner (Shown if opened via file://) -->
-      <div id="protocol-warning" role="alert" class="hidden items-start gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium animate-panel">
-        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-        </svg>
-        <div class="leading-snug">
-          <strong class="block font-bold text-amber-950">Opened via local file (file://)</strong>
-          <span>Firebase Phone OTP and session storage require running over <code class="px-1 py-0.5 bg-amber-100 rounded font-mono text-xs">http://localhost</code> (e.g. VS Code Live Server) or <code class="px-1 py-0.5 bg-amber-100 rounded font-mono text-xs">https://</code>.</span>
-        </div>
-      </div>
-
-      <!-- Success Banner -->
-      <div id="success-message" role="alert" class="hidden items-start gap-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium animate-panel">
-        <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span id="success-text" class="leading-snug"></span>
-      </div>
-
-      <!-- Error Banner -->
-      <div id="error-message" role="alert" class="hidden items-start gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium animate-panel">
-        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-        </svg>
-        <span id="error-text" class="leading-snug"></span>
+      <div class="session-email" id="sessionEmailText"></div>
+      <div class="session-actions">
+        <a href="index.html" class="session-btn btn-go-home">🍱 Continue to Kitchen</a>
+        <a href="orders.html" class="session-btn btn-go-orders">📦 My Orders</a>
+        <button type="button" class="session-btn btn-signout" onclick="handleSignOut()">Sign Out / Switch Email</button>
       </div>
     </div>
 
-    <!-- Segmented Pill Switcher (Sign In vs Create Account) -->
-    <div id="mode-switcher" class="grid grid-cols-2 p-1 bg-stone-100/90 rounded-2xl border border-stone-200/60 mb-6">
-      <button 
-        type="button" 
-        id="tab-signin" 
-        onclick="setAuthMode(false)"
-        class="py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-stone-900 shadow-sm"
-      >
-        Sign In
-      </button>
-      <button 
-        type="button" 
-        id="tab-signup" 
-        onclick="setAuthMode(true)"
-        class="py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-500 hover:text-stone-800"
-      >
-        Create Account
-      </button>
-    </div>
+    <!-- Error / Success Alerts -->
+    <div id="errorAlert" class="alert alert-error"></div>
+    <div id="successAlert" class="alert alert-success"></div>
 
-    <!-- EMAIL & PASSWORD SECTION -->
-    <form id="email-section" onsubmit="event.preventDefault(); loginOrSignup();" class="space-y-4 animate-panel">
-      <!-- Email Field -->
-      <div>
-        <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5 ml-0.5">
-          Email Address
-        </label>
-        <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-            </svg>
-          </div>
-          <input 
-            type="email" 
-            id="email" 
-            autocomplete="email"
-            placeholder="you@example.com" 
-            class="w-full pl-11 pr-4 py-3.5 bg-stone-50/70 border border-stone-200 rounded-2xl text-stone-900 placeholder-stone-400 text-[15px] font-medium transition-all duration-200 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 hover:border-stone-300"
-          />
-        </div>
-      </div>
-
-      <!-- Password Field -->
-      <div>
-        <div class="flex items-center justify-between mb-1.5 ml-0.5">
-          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-stone-600">
-            Password
-          </label>
-          <button 
-            type="button" 
-            id="forgot-password-btn"
-            onclick="resetPassword()" 
-            class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline transition-colors focus:outline-none"
-          >
-            Forgot Password?
-          </button>
-        </div>
-        <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-          </div>
-          <input 
-            type="password" 
-            id="password" 
-            autocomplete="current-password"
-            placeholder="••••••••" 
-            class="w-full pl-11 pr-12 py-3.5 bg-stone-50/70 border border-stone-200 rounded-2xl text-stone-900 placeholder-stone-400 text-[15px] font-medium transition-all duration-200 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 hover:border-stone-300"
-          />
-          <button 
-            type="button" 
-            onclick="togglePasswordVisibility()" 
-            aria-label="Toggle password visibility"
-            class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-stone-400 hover:text-stone-600 transition-colors focus:outline-none"
-          >
-            <!-- Eye Open Icon -->
-            <svg id="eye-open" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <!-- Eye Off Icon -->
-            <svg id="eye-off" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Submit Button -->
-      <button 
-        type="submit" 
-        id="email-submit-btn"
-        class="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold text-[15px] tracking-wide shadow-btn hover:shadow-btn-hover transform active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2.5 disabled:opacity-70 disabled:cursor-not-allowed"
-      >
-        <span id="email-btn-text">Sign In</span>
-      </button>
-    </form>
-
-    <!-- PHONE OTP SECTION (Hidden by default, toggled cleanly) -->
-    <div id="phone-section" class="hidden space-y-4 animate-panel">
-      <div>
-        <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5 ml-0.5">
-          Mobile Number
-        </label>
-        <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
-            </svg>
-          </div>
-          <input 
-            type="tel" 
-            id="phone" 
-            autocomplete="tel"
-            placeholder="+91 98765 43210 or 9876543210" 
-            onkeydown="if(event.key==='Enter'){event.preventDefault();sendOTP();}"
-            class="w-full pl-11 pr-4 py-3.5 bg-stone-50/70 border border-stone-200 rounded-2xl text-stone-900 placeholder-stone-400 text-[15px] font-medium transition-all duration-200 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 hover:border-stone-300"
-          />
-        </div>
-        <p class="text-[11px] text-stone-400 mt-1.5 ml-1">Enter 10-digit Indian mobile number (auto-prefixed with +91) or full country code.</p>
-      </div>
-        <p class="text-[11px] text-stone-400 mt-1.5 ml-1">Include country code (e.g. +91 for India)</p>
-      </div>
-
-      <!-- reCAPTCHA Container -->
-      <div id="recaptcha-container"></div>
-
-      <!-- Send OTP Button -->
-      <button 
-        type="button" 
-        id="send-otp-btn"
-        onclick="sendOTP()" 
-        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold text-[15px] tracking-wide shadow-btn hover:shadow-btn-hover transform active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-      >
-        <span id="send-otp-text">Send Verification OTP</span>
-      </button>
-
-      <!-- OTP Verification Sub-section -->
-      <div id="otp-section" class="hidden pt-4 border-t border-stone-100 space-y-3.5 animate-panel">
-        <div>
-          <label for="otp" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5 ml-0.5">
-            6-Digit Verification Code
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
-            </div>
-            <input 
-              type="text" 
-              id="otp" 
-              inputmode="numeric"
-              maxlength="6"
-              placeholder="• • • • • •" 
-              onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOTP();}"
-              class="w-full pl-11 pr-4 py-3.5 bg-stone-50/70 border border-stone-200 rounded-2xl text-stone-900 placeholder-stone-400 text-base tracking-[0.35em] font-bold transition-all duration-200 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
-            />
-          </div>
-        </div>
-
-        <button 
-          type="button" 
-          id="verify-otp-btn"
-          onclick="verifyOTP()" 
-          class="w-full py-3.5 px-6 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-[15px] tracking-wide shadow-md transform active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-        >
-          <span id="verify-otp-text">Verify & Continue</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Clean Divider -->
-    <div class="relative my-6">
-      <div class="absolute inset-0 flex items-center" aria-hidden="true">
-        <div class="w-full border-t border-stone-200/80"></div>
-      </div>
-      <div class="relative flex justify-center text-xs uppercase tracking-wider">
-        <span class="bg-white px-3 text-stone-400 font-semibold">or continue with</span>
-      </div>
-    </div>
-
-    <!-- Method Toggle Button (Email <-> Phone OTP) -->
-    <button 
-      type="button" 
-      id="method-toggle-btn"
-      onclick="togglePhoneSection()" 
-      class="w-full py-3 px-4 rounded-2xl bg-stone-50 hover:bg-brand-50/70 text-stone-700 hover:text-brand-600 border border-stone-200 hover:border-brand-200 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2.5"
-    >
-      <svg id="method-icon-phone" class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+    <!-- One-Click Google Sign-In (Free, No Billing Required) -->
+    <button type="button" id="googleSignInBtn" class="google-btn" onclick="signInWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      <svg id="method-icon-email" class="w-4 h-4 text-brand-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-      </svg>
-      <span id="method-toggle-text">Login with Phone OTP</span>
+      <span>Continue with Google</span>
     </button>
 
-    <!-- Status Fallback Paragraph (Kept for backward compatibility) -->
-    <p id="message" class="hidden"></p>
+    <div class="divider">or use email &amp; password</div>
 
-    <!-- Footer Note -->
-    <p class="text-center text-xs text-stone-400 mt-6">
-      Fresh, hygienic homestyle meals delivered daily.
+    <!-- Sign In / Sign Up Tabs -->
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tabSignIn" onclick="setAuthMode(false)">Sign In</button>
+      <button type="button" class="mode-tab" id="tabSignUp" onclick="setAuthMode(true)">Create Account</button>
+    </div>
+
+    <!-- Email / Password Form -->
+    <form id="emailAuthForm" onsubmit="handleEmailAuth(event)">
+      <div class="form-group">
+        <label for="emailInput">Email Address</label>
+        <div class="input-wrap">
+          <input type="email" id="emailInput" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="passwordInput" required minlength="6" placeholder="Enter your password (min 6 chars)" autocomplete="current-password" />
+          <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()">Show</button>
+        </div>
+      </div>
+
+      <div class="forgot-row" id="forgotRow">
+        <button type="button" class="forgot-link" onclick="handleResetPassword()">Forgot Password?</button>
+      </div>
+
+      <button type="submit" id="submitAuthBtn" class="primary-btn">Sign In</button>
+    </form>
+
+    <p class="footer-note">
+      📍 Nakatiya, Bareilly • <a href="index.html">Back to Home</a>
     </p>
   </main>
 
   <script>
-    // State variables
-    let isSignup = false;
-    let isPhoneMode = false;
     const auth = firebase.auth();
-    let alertTimeout = null;
+    let isSignUpMode = false;
 
-    // Show diagnostic warning if opened directly via file:// protocol
-    document.addEventListener("DOMContentLoaded", () => {
-      if (window.location.protocol === "file:") {
-        const protoBanner = document.getElementById("protocol-warning");
-        if (protoBanner) {
-          protoBanner.classList.remove("hidden");
-          protoBanner.classList.add("flex");
+    // Ensure session persists in browser local storage
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+    function showError(msg) {
+      const errEl = document.getElementById("errorAlert");
+      const okEl = document.getElementById("successAlert");
+      okEl.classList.remove("show");
+      errEl.textContent = msg;
+      errEl.classList.add("show");
+    }
+
+    function showSuccess(msg) {
+      const errEl = document.getElementById("errorAlert");
+      const okEl = document.getElementById("successAlert");
+      errEl.classList.remove("show");
+      okEl.textContent = msg;
+      okEl.classList.add("show");
+    }
+
+    function clearAlerts() {
+      document.getElementById("errorAlert").classList.remove("show");
+      document.getElementById("successAlert").classList.remove("show");
+    }
+
+    function formatFirebaseError(error) {
+      const code = error?.code || "";
+      const map = {
+        "auth/invalid-credential": "Incorrect email or password. Please try again.",
+        "auth/user-not-found": "No account found with this email. Switch to 'Create Account' to sign up.",
+        "auth/wrong-password": "Incorrect password. Please try again or click 'Forgot Password?'.",
+        "auth/email-already-in-use": "This email is already registered. Please sign in instead.",
+        "auth/weak-password": "Password should be at least 6 characters long.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/popup-closed-by-user": "Google sign-in popup was closed before completing.",
+        "auth/popup-blocked": "Popup was blocked by your browser. Please allow popups and try again.",
+        "auth/unauthorized-domain": "This domain is not authorized in Firebase Console -> Authentication -> Settings.",
+        "auth/network-request-failed": "Network error. Please check your internet connection."
+      };
+      return map[code] || error?.message || "Authentication failed. Please try again.";
+    }
+
+    function saveSession(user) {
+      if (!user) return;
+      const payload = {
+        uid: user.uid,
+        email: user.email || "",
+        displayName: user.displayName || "",
+        phone: user.phoneNumber || ""
+      };
+      localStorage.setItem("user", JSON.stringify(payload));
+      updateSessionBanner(payload);
+    }
+
+    function updateSessionBanner(userObj) {
+      const box = document.getElementById("sessionBox");
+      const emailText = document.getElementById("sessionEmailText");
+      if (userObj && userObj.email) {
+        emailText.textContent = userObj.email;
+        box.classList.add("show");
+      } else {
+        emailText.textContent = "";
+        box.classList.remove("show");
+      }
+    }
+
+    // Sync UI with current Firebase Auth state
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        saveSession(user);
+      } else {
+        try {
+          const cached = JSON.parse(localStorage.getItem("user") || "null");
+          updateSessionBanner(cached);
+        } catch (e) {
+          updateSessionBanner(null);
         }
       }
     });
 
-    // Map Firebase error codes to clear, actionable human-readable messages
-    function getFriendlyFirebaseError(error) {
-      const code = error && error.code ? error.code : "";
-      const rawMsg = error && error.message ? error.message : "Something went wrong. Please try again.";
-      const suffix = code ? ` (${code})` : "";
-
-      switch (code) {
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-          return "Incorrect email or password. Please double-check your credentials or click 'Forgot Password?'." + suffix;
-        case "auth/user-not-found":
-          return "No account found with this email. Switch to 'Create Account' above to sign up first." + suffix;
-        case "auth/email-already-in-use":
-          return "An account with this email already exists. Switch to 'Sign In' to log in." + suffix;
-        case "auth/weak-password":
-          return "Password is too weak. Please use at least 6 characters." + suffix;
-        case "auth/invalid-email":
-          return "Please enter a valid email address (e.g., name@example.com)." + suffix;
-        case "auth/too-many-requests":
-          return "Too many failed attempts. Please wait a few minutes and try again." + suffix;
-        case "auth/network-request-failed":
-          return "Network error. Please check your internet connection and try again." + suffix;
-        case "auth/operation-not-allowed":
-          return "This sign-in method is currently disabled in Firebase Console. Please enable Email/Phone Auth." + suffix;
-        case "auth/invalid-phone-number":
-          return "Invalid phone number format. Enter a valid 10-digit Indian number or include country code (e.g., +919876543210)." + suffix;
-        case "auth/invalid-verification-code":
-          return "Invalid 6-digit OTP code. Please check the SMS and enter the exact digits." + suffix;
-        case "auth/code-expired":
-          return "This OTP has expired. Please click 'Resend OTP' to get a fresh code." + suffix;
-        case "auth/captcha-check-failed":
-          return "reCAPTCHA verification failed. Please complete the checkbox again and retry." + suffix;
-        case "auth/unauthorized-domain":
-          return "This domain/origin is not authorized in Firebase Auth settings. Run on localhost or add this domain in Firebase Console." + suffix;
-        default:
-          return rawMsg + suffix;
-      }
+    function setAuthMode(signUp) {
+      isSignUpMode = signUp;
+      clearAlerts();
+      document.getElementById("tabSignIn").classList.toggle("active", !signUp);
+      document.getElementById("tabSignUp").classList.toggle("active", signUp);
+      document.getElementById("pageHeading").textContent = signUp ? "Create Account" : "Welcome Back";
+      document.getElementById("pageSubtitle").textContent = signUp
+        ? "Join Shuprama Kitchen for daily homestyle tiffins"
+        : "Sign in to manage your Shuprama Kitchen tiffins";
+      document.getElementById("submitAuthBtn").textContent = signUp ? "Create Account" : "Sign In";
+      document.getElementById("forgotRow").style.display = signUp ? "none" : "block";
     }
 
-    // Normalize phone input: auto-prefix +91 for 10-digit Indian numbers
-    function normalizePhoneNumber(rawInput) {
-      const trimmed = String(rawInput || "").trim();
-      if (!trimmed) return "";
-      if (trimmed.startsWith("+")) {
-        return "+" + trimmed.slice(1).replace(/\D/g, "");
-      }
-      const digitsOnly = trimmed.replace(/\D/g, "");
-      if (digitsOnly.length === 10) {
-        return "+91" + digitsOnly;
-      }
-      if (digitsOnly.length === 12 && digitsOnly.startsWith("91")) {
-        return "+" + digitsOnly;
-      }
-      return "+" + digitsOnly;
-    }
-
-    // Safely clear and reset reCAPTCHA widget
-    function resetRecaptcha() {
-      if (window.recaptchaVerifier) {
-        try {
-          window.recaptchaVerifier.clear();
-        } catch (e) {
-          console.warn("reCAPTCHA clear warning:", e);
-        }
-        window.recaptchaVerifier = null;
-      }
-      const container = document.getElementById("recaptcha-container");
-      if (container) {
-        container.innerHTML = "";
-      }
-    }
-
-    // UI Helper: Show Success Banner
-    function showSuccessMessage(message) {
-      hideAlerts();
-      const successDiv = document.getElementById('success-message');
-      const successText = document.getElementById('success-text');
-      successText.textContent = message;
-      successDiv.classList.remove('hidden');
-      successDiv.classList.add('flex');
-
-      clearTimeout(alertTimeout);
-      alertTimeout = setTimeout(() => {
-        successDiv.classList.add('hidden');
-        successDiv.classList.remove('flex');
-      }, 4500);
-    }
-
-    // UI Helper: Show Error Banner
-    function showErrorMessage(message) {
-      hideAlerts();
-      const errorDiv = document.getElementById('error-message');
-      const errorText = document.getElementById('error-text');
-      errorText.textContent = message;
-      errorDiv.classList.remove('hidden');
-      errorDiv.classList.add('flex');
-
-      clearTimeout(alertTimeout);
-      alertTimeout = setTimeout(() => {
-        errorDiv.classList.add('hidden');
-        errorDiv.classList.remove('flex');
-      }, 6500);
-    }
-
-    // UI Helper: Show Error Banner
-    function showErrorMessage(message) {
-      hideAlerts();
-      const errorDiv = document.getElementById('error-message');
-      const errorText = document.getElementById('error-text');
-      errorText.textContent = message;
-      errorDiv.classList.remove('hidden');
-      errorDiv.classList.add('flex');
-
-      clearTimeout(alertTimeout);
-      alertTimeout = setTimeout(() => {
-        errorDiv.classList.add('hidden');
-        errorDiv.classList.remove('flex');
-      }, 5000);
-    }
-
-    // UI Helper: Hide all alert banners
-    function hideAlerts() {
-      const successDiv = document.getElementById('success-message');
-      const errorDiv = document.getElementById('error-message');
-      successDiv.classList.add('hidden');
-      successDiv.classList.remove('flex');
-      errorDiv.classList.add('hidden');
-      errorDiv.classList.remove('flex');
-    }
-
-    // UI Helper: Toggle loading state on buttons
-    function setButtonLoading(buttonId, textSpanId, isLoading, loadingLabel, defaultLabel) {
-      const btn = document.getElementById(buttonId);
-      const span = document.getElementById(textSpanId);
-      if (!btn || !span) return;
-
-      btn.disabled = isLoading;
-      if (isLoading) {
-        span.innerHTML = `<span class="spinner"></span><span>${loadingLabel}</span>`;
-        span.className = "inline-flex items-center gap-2";
-      } else {
-        span.textContent = defaultLabel;
-        span.className = "";
-      }
-    }
-
-    // Extract clean display name from email
-    function getCustomerNameFromEmail(email) {
-      return email
-        .split('@')[0]
-        .replace(/[._]/g, ' ')
-        .replace(/\b\w/g, l => l.toUpperCase());
-    }
-
-    // Toggle Password Visibility
     function togglePasswordVisibility() {
-      const passwordInput = document.getElementById('password');
-      const eyeOpen = document.getElementById('eye-open');
-      const eyeOff = document.getElementById('eye-off');
-
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        eyeOpen.classList.add('hidden');
-        eyeOff.classList.remove('hidden');
+      const input = document.getElementById("passwordInput");
+      const btn = document.querySelector(".toggle-pass");
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Hide";
       } else {
-        passwordInput.type = 'password';
-        eyeOpen.classList.remove('hidden');
-        eyeOff.classList.add('hidden');
+        input.type = "password";
+        btn.textContent = "Show";
       }
     }
 
-    // Set Auth Mode (Sign In vs Create Account)
-    function setAuthMode(signupState) {
-      isSignup = signupState;
-      hideAlerts();
-
-      const tabSignin = document.getElementById('tab-signin');
-      const tabSignup = document.getElementById('tab-signup');
-      const btnText = document.getElementById('email-btn-text');
-      const title = document.getElementById('page-title');
-      const subtitle = document.getElementById('page-subtitle');
-      const forgotBtn = document.getElementById('forgot-password-btn');
-      const passwordInput = document.getElementById('password');
-
-      if (isSignup) {
-        tabSignup.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-stone-900 shadow-sm";
-        tabSignin.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-500 hover:text-stone-800";
-        btnText.textContent = "Create Account";
-        title.textContent = "Create Account";
-        subtitle.textContent = "Join Shuprama Kitchen for daily homestyle meals";
-        forgotBtn.classList.add('hidden');
-        passwordInput.setAttribute('autocomplete', 'new-password');
-      } else {
-        tabSignin.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-stone-900 shadow-sm";
-        tabSignup.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-500 hover:text-stone-800";
-        btnText.textContent = "Sign In";
-        title.textContent = "Welcome Back";
-        subtitle.textContent = "Sign in to your Shuprama Kitchen account";
-        forgotBtn.classList.remove('hidden');
-        passwordInput.setAttribute('autocomplete', 'current-password');
-      }
-    }
-
-    // Preserved toggleMode() function
-    function toggleMode() {
-      setAuthMode(!isSignup);
-    }
-
-    // Switch between Email Auth and Phone OTP Auth cleanly
-    function togglePhoneSection() {
-      isPhoneMode = !isPhoneMode;
-      hideAlerts();
-
-      const emailSection = document.getElementById('email-section');
-      const phoneSection = document.getElementById('phone-section');
-      const modeSwitcher = document.getElementById('mode-switcher');
-      const toggleText = document.getElementById('method-toggle-text');
-      const iconPhone = document.getElementById('method-icon-phone');
-      const iconEmail = document.getElementById('method-icon-email');
-      const title = document.getElementById('page-title');
-      const subtitle = document.getElementById('page-subtitle');
-
-      if (isPhoneMode) {
-        emailSection.classList.add('hidden');
-        modeSwitcher.classList.add('hidden');
-        phoneSection.classList.remove('hidden');
-        toggleText.textContent = "Login with Email & Password";
-        iconPhone.classList.add('hidden');
-        iconEmail.classList.remove('hidden');
-        title.textContent = "Phone Verification";
-        subtitle.textContent = "Quick sign in using a one-time SMS code";
-      } else {
-        phoneSection.classList.add('hidden');
-        emailSection.classList.remove('hidden');
-        modeSwitcher.classList.remove('hidden');
-        toggleText.textContent = "Login with Phone OTP";
-        iconEmail.classList.add('hidden');
-        iconPhone.classList.remove('hidden');
-        setAuthMode(isSignup);
-      }
-    }
-
-    // Email & Password Login / Sign Up
-    async function loginOrSignup() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      if (!email || !password) {
-        showErrorMessage("Please enter both your email address and password.");
-        return;
-      }
-
-      const customerName = getCustomerNameFromEmail(email);
-
-      if (isSignup) {
-        setButtonLoading('email-submit-btn', 'email-btn-text', true, 'Creating Account...', 'Create Account');
-        try {
-          await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-          const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-          saveSession(userCredential.user, email, "");
-          showSuccessMessage(`Welcome ${customerName}! Account created successfully. Redirecting...`);
-          setTimeout(() => {
-            window.location.href = "index.html";
-          }, 1200);
-        } catch (error) {
-          setButtonLoading('email-submit-btn', 'email-btn-text', false, '', 'Create Account');
-          showErrorMessage(getFriendlyFirebaseError(error));
-        }
-      } else {
-        setButtonLoading('email-submit-btn', 'email-btn-text', true, 'Signing In...', 'Sign In');
-        try {
-          await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-          const userCredential = await auth.signInWithEmailAndPassword(email, password);
-          saveSession(userCredential.user, email, "");
-          showSuccessMessage(`Welcome back ${customerName}! Login successful. Redirecting...`);
-          setTimeout(() => {
-            window.location.href = "index.html";
-          }, 1200);
-        } catch (error) {
-          setButtonLoading('email-submit-btn', 'email-btn-text', false, '', 'Sign In');
-          showErrorMessage(getFriendlyFirebaseError(error));
-        }
-      }
-    }
-
-    // Password Reset
-    function resetPassword() {
-      const email = document.getElementById("email").value.trim();
-      if (!email) {
-        showErrorMessage("Please enter your email address first so we can send a reset link.");
-        document.getElementById("email").focus();
-        return;
-      }
-
-      auth.sendPasswordResetEmail(email)
-        .then(() => {
-          showSuccessMessage("Password reset link sent! Please check your inbox (and spam folder).");
-        })
-        .catch(error => {
-          showErrorMessage(getFriendlyFirebaseError(error));
-        });
-    }
-
-    // Send OTP with bulletproof reCAPTCHA reset & Indian phone normalization
-    async function sendOTP() {
-      const rawPhone = document.getElementById("phone").value.trim();
-      if (!rawPhone) {
-        showErrorMessage("Please enter your 10-digit mobile number (e.g., 9876543210 or +919876543210).");
-        document.getElementById("phone").focus();
-        return;
-      }
-
-      const phoneNumber = normalizePhoneNumber(rawPhone);
-      document.getElementById("phone").value = phoneNumber;
-
-      // Clear any previous reCAPTCHA widget before initializing a fresh one
-      resetRecaptcha();
-
-      setButtonLoading('send-otp-btn', 'send-otp-text', true, 'Sending OTP...', 'Send Verification OTP');
+    async function signInWithGoogle() {
+      clearAlerts();
+      const btn = document.getElementById("googleSignInBtn");
+      btn.disabled = true;
 
       try {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-          size: 'normal',
-          'expired-callback': () => {
-            resetRecaptcha();
-            showErrorMessage("reCAPTCHA expired. Please click 'Send Verification OTP' again.");
-          }
-        });
-
-        const confirmResult = await auth.signInWithPhoneNumber(phoneNumber, window.recaptchaVerifier);
-        window.confirmationResult = confirmResult;
-        setButtonLoading('send-otp-btn', 'send-otp-text', false, '', 'Resend OTP');
-        document.getElementById("otp-section").classList.remove("hidden");
-        showSuccessMessage(`OTP sent to ${phoneNumber}! Please check your SMS.`);
-        document.getElementById("otp").focus();
-      } catch (error) {
-        resetRecaptcha();
-        setButtonLoading('send-otp-btn', 'send-otp-text', false, '', 'Send Verification OTP');
-        showErrorMessage(getFriendlyFirebaseError(error));
-      }
-    }
-
-    // Verify OTP and immediately save session from result.user
-    async function verifyOTP() {
-      const otp = document.getElementById("otp").value.trim();
-      if (!otp) {
-        showErrorMessage("Please enter the 6-digit OTP sent to your phone.");
-        document.getElementById("otp").focus();
-        return;
-      }
-
-      if (!window.confirmationResult) {
-        showErrorMessage("Please request an OTP first.");
-        return;
-      }
-
-      setButtonLoading('verify-otp-btn', 'verify-otp-text', true, 'Verifying...', 'Verify & Continue');
-      try {
-        const result = await window.confirmationResult.confirm(otp);
-        const phoneNumber = normalizePhoneNumber(document.getElementById("phone").value);
-        saveSession(result.user, "", phoneNumber);
-        const customerName = phoneNumber.replace('+91', '').substring(0, 4) + '****';
-        showSuccessMessage(`Welcome ${customerName}! Phone verification successful. Redirecting...`);
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await auth.signInWithPopup(provider);
+        saveSession(result.user);
+        showSuccess(`Signed in as ${result.user.email}! Redirecting...`);
         setTimeout(() => {
           window.location.href = "index.html";
         }, 1200);
       } catch (error) {
-        setButtonLoading('verify-otp-btn', 'verify-otp-text', false, '', 'Verify & Continue');
-        showErrorMessage(getFriendlyFirebaseError(error));
+        showError(formatFirebaseError(error));
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    // Save User Session to localStorage immediately using resolved user object
-    function saveSession(userObj, fallbackEmail = "", fallbackPhone = "") {
-      const user = userObj || auth.currentUser;
-      if (user) {
-        try {
-          localStorage.setItem("user", JSON.stringify({
-            uid: user.uid,
-            email: user.email || fallbackEmail || "",
-            phone: user.phoneNumber || fallbackPhone || ""
-          }));
-        } catch (e) {
-          console.error("Failed to save user session to localStorage:", e);
-        }
+    async function handleEmailAuth(event) {
+      event.preventDefault();
+      clearAlerts();
+
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const submitBtn = document.getElementById("submitAuthBtn");
+
+      if (!email || !password) {
+        showError("Please enter both email and password.");
+        return;
       }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = isSignUpMode ? "Creating Account..." : "Signing In...";
+
+      try {
+        let cred;
+        if (isSignUpMode) {
+          cred = await auth.createUserWithEmailAndPassword(email, password);
+          saveSession(cred.user);
+          showSuccess(`Account created for ${cred.user.email}! Redirecting...`);
+        } else {
+          cred = await auth.signInWithEmailAndPassword(email, password);
+          saveSession(cred.user);
+          showSuccess(`Welcome back, ${cred.user.email}! Redirecting...`);
+        }
+
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 1200);
+      } catch (error) {
+        showError(formatFirebaseError(error));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
+      }
+    }
+
+    async function handleResetPassword() {
+      clearAlerts();
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) {
+        showError("Enter your email address above first, then click 'Forgot Password?'.");
+        return;
+      }
+
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showSuccess(`Password reset link sent to ${email}. Check your inbox or spam folder.`);
+      } catch (error) {
+        showError(formatFirebaseError(error));
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        await auth.signOut();
+      } catch (e) {}
+      localStorage.removeItem("user");
+      updateSessionBanner(null);
+      showSuccess("Signed out successfully.");
     }
   </script>
 </body>
