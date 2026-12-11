@@ -201,7 +201,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Import CSV (supports File System Access API + standard input fallback) -->
           <button
             type="button"
             onclick="triggerCsvOpen()"
@@ -211,7 +210,6 @@
           </button>
           <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
 
-          <!-- Save / Export CSV -->
           <button
             type="button"
             onclick="saveOrExportCsv(false)"
@@ -220,7 +218,6 @@
             <span id="save-csv-label">💾 Save / Export CSV</span>
           </button>
 
-          <!-- Push CSV changes to Google Sheet (visible when CSV loaded or dirty) -->
           <button
             id="push-sheet-btn"
             type="button"
@@ -230,10 +227,9 @@
             <span>☁️ Push to Sheet</span>
           </button>
 
-          <!-- Sync Sheet -->
           <button
             type="button"
-            onclick="loadAllOrders()"
+            onclick="loadAllOrders(true)"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition shadow-sm"
           >
             <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -283,7 +279,6 @@
       <!-- Filters, Meal, Date, Search & View Toggle -->
       <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 space-y-3 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <!-- Status Filter Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
             <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">⏳ Pending</button>
@@ -293,7 +288,6 @@
             <button type="button" data-filter="completed" onclick="setFilter('completed')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">🌟 Completed</button>
           </div>
 
-          <!-- Search + Customer Directory -->
           <div class="flex items-center gap-2 w-full lg:w-auto">
             <div class="relative flex-1 lg:w-72">
               <input
@@ -314,7 +308,6 @@
           </div>
         </div>
 
-        <!-- Secondary Toolbar: Meal, Date, Sort, View Mode -->
         <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-stone-100 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <select id="meal-filter" onchange="setMealFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-700 focus:outline-none focus:border-brand-500">
@@ -510,7 +503,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Google Sheets Integration</span>
           <h2 class="font-display text-lg font-extrabold text-stone-900">Apps Script (Code.gs) Reference</h2>
-          <p class="text-xs text-stone-500 mt-0.5">If Sheet edits or toggles fail, deploy this script in Extensions → Apps Script for your Orders sheet (Cols A–M with Email next to Mobile).</p>
+          <p class="text-xs text-stone-500 mt-0.5">Deploy this script in Extensions → Apps Script for your Orders sheet (Cols A–M with Email next to Mobile).</p>
         </div>
         <button type="button" onclick="closeScriptModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
           Close
@@ -537,10 +530,10 @@
     const SHEET_HEADERS = [
       "Order ID",
       "Submitted At",
-      "Customer Name",
-      "Mobile",
+      "Name",
+      "Phone",
       "Email",
-      "Delivery Address",
+      "Address",
       "Meal",
       "Quantity",
       "Delivery Date",
@@ -571,8 +564,8 @@
     let hasUnsavedCsvChanges = false;
     let hasLoadedInitial = false;
     let activeAccountPhone = "";
+    let isMutatingOrder = false;
 
-    // ---------- Utilities ----------
     function normalizeEmail(val) {
       return String(val || "").trim().toLowerCase();
     }
@@ -585,36 +578,35 @@
 
     function cleanDisplayValue(val) {
       const s = String(val ?? "").trim();
-      if (!s || s.toUpperCase() === "N/A") return "";
+      if (!s || s.toUpperCase() === "N/A" || s.toUpperCase() === "NAN") return "";
       return s;
     }
 
     function normalizeDateYYYYMMDD(val) {
       const s = cleanDisplayValue(val);
-      if (!s) return "";
+      if (!s || s === "1899-12-31") return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
-      // ISO string like 2026-12-08T18:30:00.000Z from Google Sheets Date cell
       if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
         const d = new Date(s);
         if (!Number.isNaN(d.getTime())) {
           const y = d.getFullYear();
           const m = String(d.getMonth() + 1).padStart(2, "0");
           const day = String(d.getDate()).padStart(2, "0");
-          return `${y}-${m}-${day}`;
+          const iso = `${y}-${m}-${day}`;
+          return iso === "1899-12-31" ? "" : iso;
         }
       }
 
-      // DD/MM/YYYY or M/D/YYYY
       const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       if (slash) {
         const a = Number(slash[1]);
         const b = Number(slash[2]);
         const y = slash[3];
-        // Assume M/D/YYYY if b > 12, else DD/MM/YYYY when a > 12, default MM/DD/YYYY (Google Sheets US default seen in screenshot 12/9/2026)
         const month = a > 12 ? b : a;
         const day = a > 12 ? a : b;
-        return `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const iso = `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        return iso === "1899-12-31" ? "" : iso;
       }
 
       return s;
@@ -687,7 +679,6 @@
       }, 3600);
     }
 
-    // ---------- Auth ----------
     function updateAuthUI(firebaseUser) {
       const loadingEl = document.getElementById("auth-loading");
       const deniedEl = document.getElementById("access-denied");
@@ -737,7 +728,7 @@
 
       if (!hasLoadedInitial) {
         hasLoadedInitial = true;
-        loadAllOrders();
+        loadAllOrders(false);
       }
     }
 
@@ -751,7 +742,6 @@
       window.location.href = "login.html";
     }
 
-    // ---------- Data Normalization ----------
     function cleanKey(k) {
       return String(k || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
     }
@@ -773,12 +763,13 @@
 
       const orderId = cleanDisplayValue(pickAny(map, ["orderid", "orderno", "ordernumber", "id"], ""));
       const submittedAt = cleanDisplayValue(pickAny(map, ["submittedat", "createdat", "timestamp"], ""));
-      const name = cleanDisplayValue(pickAny(map, ["customername", "name", "customer"], ""));
-      const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
+      const name = cleanDisplayValue(pickAny(map, ["name", "customername", "customer"], ""));
+      const phone = normalizePhone10(pickAny(map, ["phone", "mobile", "mobilenumber", "contact"], ""));
       const email = normalizeEmail(cleanDisplayValue(pickAny(map, ["email", "emailid", "emailaddress", "useremail"], "")));
-      const address = cleanDisplayValue(pickAny(map, ["deliveryaddress", "address"], ""));
+      const address = cleanDisplayValue(pickAny(map, ["address", "deliveryaddress"], ""));
       const meal = cleanDisplayValue(pickAny(map, ["meal", "item", "tiffin"], ""));
-      const quantity = Math.max(1, Number(pickAny(map, ["quantity", "qty"], 1)) || 1);
+      const qtyNum = Number(pickAny(map, ["quantity", "qty"], 1));
+      const quantity = Number.isFinite(qtyNum) && qtyNum > 0 ? Math.floor(qtyNum) : 1;
       const deliveryDate = normalizeDateYYYYMMDD(pickAny(map, ["deliverydate", "date"], ""));
       const notes = cleanDisplayValue(pickAny(map, ["additionalinstructions", "notes", "instructions"], ""));
 
@@ -810,7 +801,41 @@
       };
     }
 
-    // ---------- CSV Parser & Serializer (RFC 4180) ----------
+    function deduplicateOrdersList(list) {
+      const byId = new Map();
+      list.forEach((ord) => {
+        if (!ord || !ord.orderId) return;
+        const key = ord.orderId.trim().toLowerCase();
+        const existing = byId.get(key);
+        if (!existing) {
+          byId.set(key, { ...ord });
+          return;
+        }
+        // Prefer row with real customer name/phone/address/meal and keep latest status
+        const existingScore = (existing.phone ? 2 : 0) + (existing.address ? 2 : 0) + (existing.name !== "Customer" ? 1 : 0);
+        const nextScore = (ord.phone ? 2 : 0) + (ord.address ? 2 : 0) + (ord.name !== "Customer" ? 1 : 0);
+        const primary = nextScore > existingScore ? ord : existing;
+        const secondary = nextScore > existingScore ? existing : ord;
+
+        byId.set(key, {
+          ...secondary,
+          ...primary,
+          name: primary.name !== "Customer" ? primary.name : secondary.name,
+          phone: primary.phone || secondary.phone,
+          email: primary.email || secondary.email,
+          address: primary.address || secondary.address,
+          meal: primary.meal || secondary.meal,
+          quantity: primary.quantity || secondary.quantity,
+          deliveryDate: primary.deliveryDate || secondary.deliveryDate,
+          notes: primary.notes || secondary.notes,
+          paymentStatus: ord.paymentStatus === "Paid" || existing.paymentStatus === "Paid" ? ord.paymentStatus : existing.paymentStatus,
+          deliveryStatus: ord.deliveryStatus === "Delivered" || existing.deliveryStatus === "Delivered" ? ord.deliveryStatus : existing.deliveryStatus,
+          status: ord.status || existing.status
+        });
+      });
+      return Array.from(byId.values());
+    }
+
     function parseCsvText(text) {
       const cleaned = String(text || "").replace(/^\uFEFF/, "");
       const rows = [];
@@ -930,7 +955,6 @@
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
-          // Fall back to standard file input
         }
       }
       const input = document.getElementById("csv-file-input");
@@ -952,7 +976,7 @@
 
     function loadParsedCsv(text, fileName, fileHandle) {
       const parsed = parseCsvText(text);
-      const normalized = parsed.map(normalizeOrder).filter(o => o._isValidRow);
+      const normalized = deduplicateOrdersList(parsed.map(normalizeOrder).filter(o => o._isValidRow));
       if (!normalized.length) {
         showToast("No valid order rows found in CSV (requires Order ID column).", "error");
         return;
@@ -968,7 +992,7 @@
       updateSourceBadges();
 
       document.getElementById("sync-status-text").textContent =
-        `Loaded ${allOrders.length} order(s) from ${csvFileName}. Edits update CSV directly${csvFileHandle ? " (auto-write enabled)" : ""}.`;
+        `Loaded ${allOrders.length} order(s) from ${csvFileName}.`;
       updateCounts();
       renderOrders();
       showToast(`Imported ${allOrders.length} orders from ${csvFileName}`, "success");
@@ -1059,7 +1083,6 @@
       showToast(`Downloaded ${defaultName} (${list.length} rows)`, "success");
     }
 
-    // ---------- Google Sheet Sync & Updates ----------
     async function postToAppsScript(payload) {
       const res = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
@@ -1079,7 +1102,7 @@
       return data;
     }
 
-    async function loadAllOrders() {
+    async function loadAllOrders(notify = false) {
       if (!isAuthorizedAdmin) return;
       const icon = document.getElementById("admin-refresh-icon");
       const statusText = document.getElementById("sync-status-text");
@@ -1096,7 +1119,7 @@
         const data = await res.json();
 
         if (data && data.success && Array.isArray(data.orders)) {
-          allOrders = data.orders.map(normalizeOrder).filter(o => o._isValidRow);
+          allOrders = deduplicateOrdersList(data.orders.map(normalizeOrder).filter(o => o._isValidRow));
           selectedOrderIds.clear();
           dataSource = "sheet";
           csvFileHandle = null;
@@ -1108,16 +1131,16 @@
           if (statusText) {
             statusText.textContent = `${allOrders.length} order(s) synced live from Google Sheet.`;
           }
-          showToast(`Synced ${allOrders.length} orders from Google Sheet`, "success");
+          if (notify) showToast(`Synced ${allOrders.length} orders from Google Sheet`, "success");
         } else {
           const errMsg = (data && data.error) || "Could not load orders from Sheet.";
           if (statusText) statusText.textContent = errMsg;
-          showToast(errMsg, "error");
+          if (notify) showToast(errMsg, "error");
           if (!allOrders.length) renderOrders();
         }
       } catch (err) {
         if (statusText) statusText.textContent = "Could not reach Google Sheet — you can Open CSV to work offline.";
-        showToast("Google Sheet sync failed. Check network or Sheet Script.", "error");
+        if (notify) showToast("Google Sheet sync failed. Check network or Sheet Script.", "error");
         if (!allOrders.length) renderOrders();
       } finally {
         if (icon) icon.classList.remove("animate-spin");
@@ -1162,13 +1185,12 @@
         if (statusText) statusText.textContent = `Pushed ${ok} order(s) to Google Sheet successfully.`;
         showToast(`Pushed ${ok} order(s) to Google Sheet`, "success");
       } else {
-        if (statusText) statusText.textContent = `Pushed ${ok} order(s), ${fail} failed (check Sheet Script or missing Order IDs).`;
+        if (statusText) statusText.textContent = `Pushed ${ok} order(s), ${fail} failed.`;
         showToast(`${ok} synced, ${fail} failed. Check Sheet Script.`, "warning");
       }
       renderOrders();
     }
 
-    // ---------- Counts & Filters ----------
     function updateCounts() {
       const totalOrders = allOrders.length;
       const totalTiffins = allOrders.reduce((s, o) => s + (Number(o.quantity) || 1), 0);
@@ -1274,45 +1296,54 @@
       return filtered;
     }
 
-    // ---------- Order Mutations (Sheet + CSV) ----------
     async function applyOrderUpdate(orderId, patch) {
+      if (isMutatingOrder) return false;
       const target = allOrders.find(o => o.orderId === orderId);
       if (!target) return false;
 
-      const updated = { ...target, ...patch };
-      if (patch.status === undefined) {
-        updated.status = computeCombinedStatus(updated.paymentStatus, updated.deliveryStatus);
-      }
+      isMutatingOrder = true;
+      try {
+        const updated = { ...target, ...patch };
+        if (patch.status === undefined) {
+          updated.status = computeCombinedStatus(updated.paymentStatus, updated.deliveryStatus);
+        }
 
-      if (dataSource === "csv") {
-        updated._dirty = true;
-        allOrders = allOrders.map(o => o.orderId === orderId ? updated : o);
-        hasUnsavedCsvChanges = true;
-        persistCsvDraftLocally();
-        updateCounts();
-        renderOrders();
+        if (dataSource === "csv") {
+          updated._dirty = true;
+          allOrders = deduplicateOrdersList(allOrders.map(o => o.orderId === orderId ? updated : o));
+          hasUnsavedCsvChanges = true;
+          persistCsvDraftLocally();
+          updateCounts();
+          renderOrders();
 
-        if (csvFileHandle) {
-          const saved = await writeCsvToFileHandleIfReady(true);
-          if (saved) {
-            document.getElementById("sync-status-text").textContent = `Updated ${orderId} & auto-saved to ${csvFileName}`;
-            showToast(`Updated ${orderId} & saved CSV`, "success");
+          if (csvFileHandle) {
+            const saved = await writeCsvToFileHandleIfReady(true);
+            if (saved) {
+              document.getElementById("sync-status-text").textContent = `Updated ${orderId} & auto-saved to ${csvFileName}`;
+              showToast(`Updated ${orderId} & saved CSV`, "success");
+            } else {
+              updateSourceBadges();
+              document.getElementById("sync-status-text").textContent = `Updated ${orderId} in CSV draft (click Save CSV to write file)`;
+              showToast(`Updated ${orderId} — click Save CSV to download/write`, "info");
+            }
           } else {
             updateSourceBadges();
-            document.getElementById("sync-status-text").textContent = `Updated ${orderId} in CSV draft (click Save CSV to write file)`;
-            showToast(`Updated ${orderId} — click Save CSV to download/write`, "info");
+            document.getElementById("sync-status-text").textContent = `Updated ${orderId} in CSV draft (click Download Updated CSV)`;
+            showToast(`Updated ${orderId} in CSV`, "success");
           }
-        } else {
-          updateSourceBadges();
-          document.getElementById("sync-status-text").textContent = `Updated ${orderId} in CSV draft (click Download Updated CSV)`;
-          showToast(`Updated ${orderId} in CSV`, "success");
+          return true;
         }
-        return true;
-      }
 
-      // Google Sheet Mode
-      try {
-        const isFullEdit = patch.name !== undefined || patch.email !== undefined || patch.address !== undefined || patch.meal !== undefined;
+        const isFullEdit =
+          patch.name !== undefined ||
+          patch.phone !== undefined ||
+          patch.email !== undefined ||
+          patch.address !== undefined ||
+          patch.meal !== undefined ||
+          patch.quantity !== undefined ||
+          patch.deliveryDate !== undefined ||
+          patch.notes !== undefined;
+
         const data = await postToAppsScript(
           isFullEdit
             ? {
@@ -1341,7 +1372,7 @@
 
         updated.status = data.status || updated.status;
         updated._dirty = false;
-        allOrders = allOrders.map(o => o.orderId === orderId ? updated : o);
+        allOrders = deduplicateOrdersList(allOrders.map(o => o.orderId === orderId ? updated : o));
         updateCounts();
         renderOrders();
         document.getElementById("sync-status-text").textContent = `Updated ${orderId} in Google Sheet`;
@@ -1352,6 +1383,8 @@
         showToast(`Sheet update failed: ${err.message}`, "error");
         renderOrders();
         return false;
+      } finally {
+        isMutatingOrder = false;
       }
     }
 
@@ -1411,7 +1444,6 @@
       }
     }
 
-    // ---------- Edit Drawer ----------
     function openEditModal(orderId) {
       if (!isAuthorizedAdmin) return;
       const ord = allOrders.find(o => o.orderId === orderId);
@@ -1521,7 +1553,6 @@
       if (ok) closeEditModal();
     }
 
-    // ---------- Customer Account & Directory ----------
     function openCustomersDirectory() {
       if (!isAuthorizedAdmin) return;
       const q = document.getElementById("admin-search").value.trim();
@@ -1530,7 +1561,6 @@
         return;
       }
 
-      // Group all orders by phone (or email / name fallback)
       const groups = new Map();
       allOrders.forEach(ord => {
         const key = ord.phone || ord.email || ord.name.toLowerCase();
@@ -1683,7 +1713,6 @@
       document.getElementById("customer-account-modal").classList.add("hidden");
     }
 
-    // ---------- Rendering ----------
     function getMealBadgeClass(meal) {
       const m = String(meal || "").toLowerCase();
       if (m === "breakfast") return "bg-amber-50 text-amber-800 border-amber-200";
@@ -1813,7 +1842,6 @@
         return;
       }
 
-      // Cards View
       container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + list.map(ord => {
         const isPaid = ord.paymentStatus === "Paid";
         const isDelivered = ord.deliveryStatus === "Delivered";
@@ -1893,7 +1921,6 @@
       }).join("") + `</div>`;
     }
 
-    // ---------- Delegated Event Listeners (Safe for any ID characters) ----------
     document.getElementById("admin-orders-container").addEventListener("click", (e) => {
       const editBtn = e.target.closest(".edit-order-btn");
       if (editBtn) {
@@ -1939,7 +1966,6 @@
       }
     });
 
-    // ---------- Apps Script Modal ----------
     const APPS_SCRIPT_CODE = `const ADMIN_EMAIL = "prateekshukla0610@gmail.com";
 const SHEET_NAME = "Orders";
 
@@ -1985,10 +2011,10 @@ function getColumnMap(headers) {
   return {
     orderId: idxOf(["orderid", "orderno", "ordernumber", "id"], 0),
     submittedAt: idxOf(["submittedat", "createdat", "timestamp"], 1),
-    name: idxOf(["customername", "name", "customer"], 2),
-    phone: idxOf(["mobile", "phone", "mobilenumber", "contact"], 3),
+    name: idxOf(["name", "customername", "customer"], 2),
+    phone: idxOf(["phone", "mobile", "mobilenumber", "contact"], 3),
     email: idxOf(["email", "emailid", "emailaddress", "useremail"], 4),
-    address: idxOf(["deliveryaddress", "address"], 5),
+    address: idxOf(["address", "deliveryaddress"], 5),
     meal: idxOf(["meal", "item", "tiffin"], 6),
     quantity: idxOf(["quantity", "qty"], 7),
     deliveryDate: idxOf(["deliverydate", "date"], 8),
@@ -2120,7 +2146,6 @@ function doPost(e) {
     });
   }
 
-  // Default: append new order from index.html (13 columns with Email next to Mobile)
   const newRow = new Array(totalCols).fill("");
   newRow[cols.orderId] = body.orderId || ("SHU" + Date.now());
   newRow[cols.submittedAt] = body.submittedAt || new Date();
