@@ -98,7 +98,7 @@
 
     <div>
       <h1 class="font-display text-lg sm:text-2xl font-extrabold text-stone-900 tracking-tight">My Order History</h1>
-      <p class="text-stone-500 text-xs sm:text-sm">Read-only view synced with your order sheet.</p>
+      <p class="text-stone-500 text-xs sm:text-sm">Live status synced with your Shuprama Kitchen orders.</p>
     </div>
 
     <section id="login-required-card" class="hidden bg-white/95 rounded-2xl border border-stone-200/80 shadow-sm p-6 sm:p-8 text-center max-w-md mx-auto">
@@ -214,6 +214,70 @@
       return m ? m[0].trim().toLowerCase() : "";
     }
 
+    function cleanKey(k) {
+      return String(k || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function pickAny(map, keys, fallback = "") {
+      for (const k of keys) {
+        if (map[k] !== undefined && map[k] !== null && String(map[k]).trim() !== "") {
+          return map[k];
+        }
+      }
+      return fallback;
+    }
+
+    function cleanDisplayValue(val) {
+      const s = String(val ?? "").trim();
+      if (!s || s.toUpperCase() === "N/A") return "";
+      return s;
+    }
+
+    function normalizeDateYYYYMMDD(val) {
+      const s = cleanDisplayValue(val);
+      if (!s) return "N/A";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          return `${y}-${m}-${day}`;
+        }
+      }
+      return s;
+    }
+
+    function formatTimestamp(val) {
+      const s = cleanDisplayValue(val);
+      if (!s) return "N/A";
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          return d.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          });
+        }
+      }
+      return s;
+    }
+
+    function parseTimestampScore(ord) {
+      const raw = cleanDisplayValue(ord.rawTimestamp || ord.timestamp);
+      if (raw) {
+        const parsed = Date.parse(raw);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      const idDigits = Number(String(ord.orderId || "").replace(/\D/g, ""));
+      return Number.isFinite(idDigits) ? idDigits : 0;
+    }
+
     function getStoredLocalUser() {
       try {
         const raw = localStorage.getItem("user");
@@ -300,10 +364,11 @@
     auth.onAuthStateChanged((fbUser) => applyAuthUIState(resolveAuthenticatedUser(fbUser)));
 
     function parseCSV(csvText) {
+      const cleaned = String(csvText || "").replace(/^\uFEFF/, "");
       const rows = [];
       let row = [], cur = "", inQuotes = false;
-      for (let i = 0; i < csvText.length; i++) {
-        const ch = csvText[i], next = csvText[i + 1];
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i], next = cleaned[i + 1];
         if (inQuotes) {
           if (ch === '"' && next === '"') { cur += '"'; i++; }
           else if (ch === '"') { inQuotes = false; }
@@ -326,61 +391,94 @@
       return rows;
     }
 
-    function normalizeBoolStatus(val, truthyLabel, falsyLabel) {
+    function normalizePaymentStatus(val, combinedStatus) {
       const s = String(val || "").trim().toLowerCase();
-      return (s === "true" || s === "paid" || s === "delivered" || s === "yes" || s === "1")
-        ? truthyLabel
-        : falsyLabel;
+      if (s === "paid" || s === "true" || s === "yes" || s === "1") return "Paid";
+      if (s === "unpaid" || s === "not paid" || s === "false" || s === "no" || s === "0") return "Not Paid";
+      const st = String(combinedStatus || "").trim().toLowerCase();
+      if (st === "paid" || st === "completed") return "Paid";
+      return "Not Paid";
+    }
+
+    function normalizeDeliveryStatus(val, combinedStatus) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "delivered" || s === "true" || s === "yes" || s === "1" || s === "completed") return "Delivered";
+      if (s === "pending" || s === "false" || s === "no" || s === "0") return "Pending";
+      const st = String(combinedStatus || "").trim().toLowerCase();
+      if (st === "delivered" || st === "completed") return "Delivered";
+      return "Pending";
+    }
+
+    // Unified header-agnostic normalizer for CSV objects, Apps Script objects, and LocalStorage objects
+    function normalizeOrderRecord(raw) {
+      const map = {};
+      Object.keys(raw || {}).forEach(k => {
+        map[cleanKey(k)] = raw[k];
+      });
+
+      const orderId = cleanDisplayValue(pickAny(map, ["orderid", "orderno", "ordernumber", "id"], ""));
+      if (!orderId) return null;
+
+      const rawTimestamp = cleanDisplayValue(pickAny(map, ["submittedat", "createdat", "timestamp"], ""));
+      const name = cleanDisplayValue(pickAny(map, ["customername", "name", "customer"], "")) || "N/A";
+      const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
+      const address = cleanDisplayValue(pickAny(map, ["deliveryaddress", "address"], "")) || "N/A";
+      const notes = cleanDisplayValue(pickAny(map, ["additionalinstructions", "notes", "instructions"], "")) || "";
+      const email = normalizeEmail(
+        cleanDisplayValue(pickAny(map, ["email", "emailid", "emailaddress", "useremail"], "")) ||
+        extractEmail(notes) ||
+        extractEmail(address)
+      );
+      const meal = cleanDisplayValue(pickAny(map, ["meal", "item", "tiffin"], "")) || "N/A";
+      const quantity = Math.max(1, Number(pickAny(map, ["quantity", "qty"], 1)) || 1);
+      const orderDate = normalizeDateYYYYMMDD(pickAny(map, ["deliverydate", "orderdate", "date"], ""));
+      const rawTotal = pickAny(map, ["totalamount", "amount", "total"], "");
+      const combinedStatus = cleanDisplayValue(pickAny(map, ["status"], ""));
+
+      const payRaw = pickAny(map, ["paymentstatus", "payment", "paid"], "");
+      const delRaw = pickAny(map, ["deliverystatus", "delivery", "delivered"], "");
+
+      const paid = normalizePaymentStatus(payRaw, combinedStatus);
+      const delivered = normalizeDeliveryStatus(delRaw, combinedStatus);
+
+      return {
+        orderId,
+        rawTimestamp,
+        timestamp: formatTimestamp(rawTimestamp),
+        name,
+        phone,
+        email,
+        address,
+        meal,
+        quantity,
+        orderDate,
+        notes: notes || "N/A",
+        totalAmount: rawTotal !== "" ? rawTotal : "",
+        status: combinedStatus || (delivered === "Delivered" && paid === "Paid" ? "Completed" : delivered === "Delivered" ? "Delivered" : paid === "Paid" ? "Paid" : "New"),
+        delivered,
+        paid
+      };
     }
 
     function fromCsvRows(csvText) {
-      const rows = parseCSV(csvText).slice(1);
-      return rows
-        .filter(r => String(r[0] || "").trim() !== "")
-        .map((r) => {
-          const notes = String(r[8] || "");
-          const address = String(r[4] || "N/A");
-          return {
-            orderId: String(r[0]).trim(),
-            timestamp: r[1] || "N/A",
-            name: r[2] || "N/A",
-            phone: normalizePhone10(r[3]),
-            address,
-            meal: r[5] || "N/A",
-            quantity: Number(r[6] || 1) || 1,
-            orderDate: r[7] || "N/A",
-            notes,
-            email: normalizeEmail(extractEmail(notes) || extractEmail(address)),
-            totalAmount: "",
-            delivered: normalizeBoolStatus(r[11], "Delivered", "Pending"),
-            paid: normalizeBoolStatus(r[10], "Paid", "Not Paid")
-          };
-        });
+      const table = parseCSV(csvText);
+      if (table.length < 2) return [];
+      const headers = table[0].map(h => String(h || "").trim());
+
+      return table.slice(1)
+        .map(row => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h || `col_${idx + 1}`] = row[idx] !== undefined ? row[idx] : "";
+          });
+          return normalizeOrderRecord(obj);
+        })
+        .filter(Boolean);
     }
 
     function fromScriptOrders(orders) {
       if (!Array.isArray(orders)) return [];
-      return orders
-        .filter(o => String(o.orderId || "").trim() !== "")
-        .map((o) => {
-          const notes = o.notes || "N/A";
-          const address = o.address || "N/A";
-          return {
-            orderId: String(o.orderId).trim(),
-            timestamp: o.submittedAt || o.createdAt || "N/A",
-            name: o.name || "N/A",
-            phone: normalizePhone10(o.phone),
-            email: normalizeEmail(o.email || extractEmail(notes) || extractEmail(address)),
-            address,
-            meal: o.meal || "N/A",
-            quantity: Number(o.quantity || 1),
-            orderDate: o.deliveryDate || "N/A",
-            notes,
-            totalAmount: o.totalAmount ?? "",
-            delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
-            paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid")
-          };
-        });
+      return orders.map(normalizeOrderRecord).filter(Boolean);
     }
 
     function getLocalHistory() {
@@ -393,23 +491,8 @@
     }
 
     function fromLocalOrders(orders) {
-      return orders
-        .filter(o => String(o.orderId || "").trim() !== "")
-        .map((o) => ({
-          orderId: String(o.orderId).trim(),
-          timestamp: o.createdAt || "N/A",
-          name: o.name || "N/A",
-          phone: normalizePhone10(o.phone),
-          email: normalizeEmail(o.email),
-          address: o.address || "N/A",
-          meal: o.meal || "N/A",
-          quantity: Number(o.quantity || 1),
-          orderDate: o.deliveryDate || "N/A",
-          notes: o.notes || "N/A",
-          totalAmount: o.totalAmount ?? "",
-          delivered: normalizeBoolStatus(o.deliveryStatus, "Delivered", "Pending"),
-          paid: normalizeBoolStatus(o.paymentStatus, "Paid", "Not Paid")
-        }));
+      if (!Array.isArray(orders)) return [];
+      return orders.map(normalizeOrderRecord).filter(Boolean);
     }
 
     function belongsToLoggedInUser(orderItem) {
@@ -468,7 +551,7 @@
         if (activeStatusFilter === "paid" && ord.paid !== "Paid") return false;
         if (activeStatusFilter === "unpaid" && ord.paid === "Paid") return false;
         if (searchQuery) {
-          const hay = `${ord.orderId} ${ord.meal} ${ord.orderDate} ${ord.timestamp} ${ord.address} ${ord.notes}`.toLowerCase();
+          const hay = `${ord.orderId} ${ord.meal} ${ord.orderDate} ${ord.timestamp} ${ord.address} ${ord.notes} ${ord.status}`.toLowerCase();
           if (!hay.includes(searchQuery)) return false;
         }
         return true;
@@ -541,6 +624,7 @@
                 <span class="text-[10px] font-bold uppercase text-stone-400 block">Phone</span>
                 <span class="font-semibold text-stone-800">${escapeHtml(ord.phone ? `+91 ${ord.phone}` : "N/A")}</span>
               </div>
+              ${ord.email ? `<div class="sm:col-span-2 bg-stone-50/90 rounded-xl px-3 py-1.5 border border-stone-100"><span class="text-[10px] font-bold uppercase text-stone-400 block">Email</span><span class="font-medium text-stone-800 break-all">${escapeHtml(ord.email)}</span></div>` : ""}
               <div class="sm:col-span-2 bg-stone-50/90 rounded-xl px-3 py-1.5 border border-stone-100">
                 <span class="text-[10px] font-bold uppercase text-stone-400 block">Address</span>
                 <span class="font-medium text-stone-800">${escapeHtml(ord.address)}</span>
@@ -560,38 +644,43 @@
       if (refreshIcon) refreshIcon.classList.add("animate-spin");
       if (statusNote) statusNote.textContent = "Syncing live status...";
 
+      // Priority order: 1 (localStorage) < 2 (Published CSV) < 3 (Live Apps Script)
       const byCanonicalId = new Map();
 
-      function upsertOrder(item, isLiveSource) {
-        if (!belongsToLoggedInUser(item)) return;
-        const cKey = canonicalOrderKey(item.orderId) || canonicalOrderKey(`${item.phone}_${item.timestamp}`);
+      function upsertOrder(item, priority) {
+        if (!item || !belongsToLoggedInUser(item)) return;
+        const cKey = canonicalOrderKey(item.orderId);
         if (!cKey) return;
 
         const existing = byCanonicalId.get(cKey);
         if (!existing) {
-          byCanonicalId.set(cKey, item);
+          byCanonicalId.set(cKey, { ...item, _priority: priority });
           return;
         }
 
-        if (isLiveSource) {
+        if (priority >= existing._priority) {
           byCanonicalId.set(cKey, {
             ...existing,
             ...item,
             orderId: item.orderId || existing.orderId,
+            email: item.email || existing.email,
+            phone: item.phone || existing.phone,
+            totalAmount: item.totalAmount !== "" ? item.totalAmount : existing.totalAmount,
             paid: item.paid,
-            delivered: item.delivered
+            delivered: item.delivered,
+            _priority: priority
           });
         }
       }
 
-      fromLocalOrders(getLocalHistory()).forEach(o => upsertOrder(o, false));
+      fromLocalOrders(getLocalHistory()).forEach(o => upsertOrder(o, 1));
 
       if (CSV_SHEET_URL) {
         try {
           const sep = CSV_SHEET_URL.includes("?") ? "&" : "?";
           const res = await fetch(`${CSV_SHEET_URL}${sep}_t=${Date.now()}`);
           if (res.ok) {
-            fromCsvRows(await res.text()).forEach(o => upsertOrder(o, true));
+            fromCsvRows(await res.text()).forEach(o => upsertOrder(o, 2));
           }
         } catch (e) {}
       }
@@ -605,12 +694,13 @@
           const res = await fetch(url.toString());
           const data = await res.json();
           if (data && data.success && Array.isArray(data.orders)) {
-            fromScriptOrders(data.orders).forEach(o => upsertOrder(o, true));
+            fromScriptOrders(data.orders).forEach(o => upsertOrder(o, 3));
           }
         } catch (e) {}
       }
 
-      allUserOrders = Array.from(byCanonicalId.values());
+      allUserOrders = Array.from(byCanonicalId.values())
+        .sort((a, b) => parseTimestampScore(b) - parseTimestampScore(a));
       updateSummaryStats(allUserOrders);
       renderFilteredOrders();
 
