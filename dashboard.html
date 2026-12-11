@@ -2,152 +2,1348 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Shuprama Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Shuprama Kitchen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Auth SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDky00JFeTZ0pVTnLQ-LRE_0Om92ZtLJeo",
+      authDomain: "shuprama-tiffin-f6faf.firebaseapp.com",
+      databaseURL: "https://shuprama-tiffin-f6faf-default-rtdb.firebaseio.com",
+      projectId: "shuprama-tiffin-f6faf",
+      storageBucket: "shuprama-tiffin-f6faf.firebasestorage.app",
+      messagingSenderId: "513826845425",
+      appId: "1:513826845425:web:01119dda2684c74bd3af50",
+      measurementId: "G-ZT4Y0FH30W"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
   <style>
+    :root {
+      --bg-cream: #FDFBF7;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF7F2;
+      --ink: #1C1917;
+      --ink-muted: #57534E;
+      --ink-subtle: #78716C;
+      --border: rgba(214, 211, 209, 0.75);
+      --brand: #FF6B6B;
+      --brand-deep: #E03131;
+      --brand-soft: #FFF5F5;
+      --saffron: #FECA57;
+      --saffron-soft: #FFFBEB;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --rose: #BE123C;
+      --rose-soft: #FFF1F2;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 12px 30px -10px rgba(28, 25, 23, 0.09);
+      --shadow-lg: 0 24px 48px -12px rgba(28, 25, 23, 0.22);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      margin: 0;
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: #fff8dc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.14) 0px, transparent 46%),
+        radial-gradient(at 100% 0%, rgba(254, 202, 87, 0.22) 0px, transparent 48%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
     }
-    header {
-      background-color: #e53935;
-      color: white;
-      padding: 15px 20px;
+
+    h1, h2, h3, h4 {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+      height: 64px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      position: relative;
+      justify-content: space-between;
+      gap: 12px;
     }
-    header h2 {
-      margin: 0;
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
-    .hamburger {
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      width: 30px;
-      height: 22px;
+      transition: all 0.2s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .hamburger-lines {
+      width: 18px;
+      height: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .hamburger span {
+
+    .hamburger-lines span {
       display: block;
-      height: 4px;
-      background: white;
-      border-radius: 2px;
-      transition: 0.3s;
+      height: 2px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: transform 0.25s var(--ease), opacity 0.2s var(--ease);
     }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--brand-soft);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-deep);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-soft);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill.primary {
+      background: linear-gradient(135deg, var(--brand), #FA5252);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -4px rgba(255, 107, 107, 0.45);
+    }
+
+    .nav-pill.primary:hover {
+      opacity: 0.94;
+    }
+
+    .nav-pill.danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: #FECDD3;
+    }
+
+    .nav-pill.danger:hover {
+      background: #FFE4E6;
+    }
+
+    .nav-pill.admin {
+      background: var(--saffron-soft);
+      color: var(--amber);
+      border-color: #FDE68A;
+      display: none;
+    }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(28, 25, 23, 0.45);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     .sidebar {
       position: fixed;
       top: 0;
       left: 0;
-      width: 250px;
-      height: 100%;
-      background-color: #fbc02d;
+      bottom: 0;
+      width: min(300px, 85vw);
+      z-index: 100;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
       transform: translateX(-100%);
-      transition: transform 0.4s ease;
-      padding-top: 70px;
-      z-index: 1000;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
     }
-    .sidebar.show {
+
+    .sidebar.open {
       transform: translateX(0);
     }
-    .sidebar a {
-      display: block;
-      padding: 15px 20px;
-      color: #000;
-      text-decoration: none;
-      font-weight: bold;
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
-    .sidebar a:hover {
-      background-color: #fff9c4;
+
+    .sidebar-close {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .container {
-      padding: 20px;
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 100%;
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.18s var(--ease);
+      border: none;
+      background: transparent;
       width: 100%;
-      background-color: rgba(0,0,0,0.4);
-      z-index: 999;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sidebar-link:hover {
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+    }
+
+    .sidebar-link.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .sidebar-link.logout {
+      color: var(--rose);
+      background: var(--rose-soft);
+      margin-top: 8px;
+    }
+
+    .sidebar-link.logout:hover {
+      background: #FFE4E6;
+    }
+
+    .sidebar-footer-card {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Page Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 18px 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* Welcome Hero Card */
+    .welcome-card {
+      background: linear-gradient(135deg, #1C1917 0%, #292524 65%, #44403C 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 26px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 107, 107, 0.35), transparent 70%);
+      pointer-events: none;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--brand), var(--saffron));
+      color: #FFFFFF;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .greeting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FDE68A;
+      margin-bottom: 6px;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.3rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .welcome-meta {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: #D6D3D1;
+      word-break: break-word;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-hero {
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s var(--ease);
+      cursor: pointer;
+    }
+
+    .btn-hero.order {
+      background: linear-gradient(135deg, var(--brand), #FA5252);
+      color: #FFFFFF;
+      box-shadow: 0 10px 20px -6px rgba(255, 107, 107, 0.55);
+    }
+
+    .btn-hero.order:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-hero.ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-hero.ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      display: block;
+    }
+
+    .stat-value {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.blue { color: var(--blue); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.emerald { color: var(--emerald); }
+    .stat-value.rose { color: var(--rose); }
+
+    /* Main 2-column Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .panel-subtitle {
+      font-size: 0.8rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    .panel-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--brand-deep);
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      white-space: nowrap;
+      transition: background 0.2s var(--ease);
+    }
+
+    .panel-link:hover {
+      background: #FFE3E3;
+    }
+
+    /* Recent Orders List */
+    .orders-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .order-row {
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(214, 211, 209, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .order-row:hover {
+      background: #FFFFFF;
+      border-color: #FDA4AF;
+    }
+
+    .order-id {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .order-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.delivered { background: var(--blue-soft); color: var(--blue); border: 1px solid #BFDBFE; }
+    .badge.pending { background: var(--amber-soft); color: var(--amber); border: 1px solid #FDE68A; }
+    .badge.paid { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7F3D0; }
+    .badge.unpaid { background: var(--rose-soft); color: var(--rose); border: 1px solid #FECDD3; }
+
+    .empty-state {
+      padding: 26px 16px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* Today's Menu List */
+    .menu-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .menu-slot-card {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(214, 211, 209, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .menu-slot-name {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-deep);
+    }
+
+    .menu-slot-item {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .menu-price-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Quick Actions Grid */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .action-tile {
+      padding: 16px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s var(--ease);
+    }
+
+    .action-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 107, 107, 0.55);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      background: var(--brand-soft);
+    }
+
+    .action-icon.amber { background: var(--saffron-soft); }
+    .action-icon.emerald { background: var(--emerald-soft); }
+    .action-icon.blue { background: var(--blue-soft); }
+
+    .action-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .action-desc {
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+      margin-top: 1px;
+    }
+
+    /* Kitchen Promo Banner (upgraded ad-box) */
+    .promo-banner {
+      background: linear-gradient(135deg, #FFFDF0 0%, #FEF3C7 100%);
+      border: 1px solid #FDE68A;
+      border-left: 5px solid #EA580C;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #451A03;
+    }
+
+    .promo-banner h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .promo-banner p {
+      font-size: 0.88rem;
+      color: #78350F;
+    }
+
+    /* Sign-in prompt if not logged in */
+    .auth-prompt {
+      max-width: 460px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
       display: none;
     }
-    .overlay.show {
+
+    .auth-prompt.show {
       display: block;
     }
-    .ad-box {
-      margin-top: 25px;
-      background-color: #ffe082;
-      border-left: 5px solid #ff6f00;
-      padding: 15px;
-      font-size: 16px;
-      line-height: 1.5;
-      color: #4e342e;
-      border-radius: 8px;
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .top-actions .hide-mobile {
+        display: none;
+      }
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+      .welcome-card {
+        padding: 20px 18px;
+      }
+      .order-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="overlay" id="overlay"></div>
+  <!-- Backdrop & Slide-out Sidebar -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
 
-  <header>
-    <div class="hamburger" id="menu-toggle">
-      <span></span>
-      <span></span>
-      <span></span>
+  <aside id="sidebar" class="sidebar" aria-label="Dashboard Navigation">
+    <div>
+      <div class="sidebar-head">
+        <div>
+          <strong style="font-family:'Plus Jakarta Sans',sans-serif; font-size:0.98rem;">Shuprama Kitchen</strong>
+          <span style="display:block; font-size:0.75rem; color:var(--ink-subtle);">Bareilly Tiffin Service</span>
+        </div>
+        <button type="button" class="sidebar-close" onclick="closeDrawer()">Close</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active">📊 Dashboard</a>
+        <a href="index.html" class="sidebar-link">🏠 Order Page (Home)</a>
+        <a href="order-history.html" class="sidebar-link">📦 Order History</a>
+        <a href="subscriptionorder.html" class="sidebar-link">📅 Monthly Subscription</a>
+        <a href="https://drive.google.com/file/d/10zu3FGCTuWtg_A8HD1n5n9t8LYKBLgaB/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="sidebar-link" onclick="closeDrawer()">📄 Full Menu (PDF)</a>
+        <a href="feedback.html" class="sidebar-link">📝 Feedback</a>
+        <a href="message-from-founders.html" class="sidebar-link">💬 Message from Founders</a>
+        <a href="https://g.co/kgs/giuizwx" target="_blank" rel="noopener noreferrer" class="sidebar-link" onclick="closeDrawer()">📍 Location &amp; Contact</a>
+        <a id="sidebar-admin-link" href="admin.html" class="sidebar-link hidden" style="background:var(--saffron-soft); color:var(--amber);">🛡️ Admin Panel</a>
+        <button type="button" class="sidebar-link logout" onclick="logoutUser()">🔓 Logout</button>
+      </nav>
     </div>
-    <h2>Shuprama Kitchen</h2>
+
+    <div class="sidebar-footer-card">
+      <div><strong>📍 Address:</strong> Gully No.-7, Nakatiya, Bareilly</div>
+      <div><strong>📞 Helpline:</strong> 9149153015, 9198200758</div>
+      <div><strong>⏰ Hours:</strong> Mon–Sun, 6:00 AM – 10:00 PM</div>
+    </div>
+  </aside>
+
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button type="button" id="menu-toggle" class="menu-btn" aria-label="Open navigation" aria-expanded="false" onclick="toggleDrawer()">
+          <span class="hamburger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+        <a href="index.html" class="brand-link">
+          <img
+            src="https://prateekshukla328.github.io/Shuprama/logo.png"
+            alt="Shuprama Kitchen Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/FF6B6B/FFFFFF?text=SK';"
+            class="brand-logo"
+          />
+          <div>
+            <span class="brand-title">Shuprama Kitchen</span>
+            <span class="brand-sub">Customer Dashboard</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="top-actions">
+        <a href="index.html#order-section" class="nav-pill primary">+ Order Tiffin</a>
+        <a href="order-history.html" class="nav-pill hide-mobile">Order History</a>
+        <a id="top-admin-btn" href="admin.html" class="nav-pill admin">Admin</a>
+        <button id="top-logout-btn" type="button" onclick="logoutUser()" class="nav-pill danger hidden">Sign Out</button>
+      </nav>
+    </div>
   </header>
 
-  <div class="sidebar" id="sidebar">
-    <a href="https://drive.google.com/file/d/10zu3FGCTuWtg_A8HD1n5n9t8LYKBLgaB/view?usp=drivesdk" target="_blank">📄 View Menu</a>
-    <a href="order-history.html">📜 Order History</a>
-    <a href="https://g.co/kgs/giuizwx" target="_blank">📍 Contact Us</a>
-    <a href="index.html">🏠 Go to Home</a>
-    <a href="#" onclick="logout()">🔓 Logout</a>
-  </div>
-
-  <div class="container">
-    <h3 id="user-name">Welcome</h3>
-
-    <div class="ad-box">
-      🍱 <strong>Shuprama Kitchen</strong> — Ghar jaisa khana, har din!  
-      <br>📍 Based in Nakatiya, Bareilly — Trusted by families, loved by students.
-      <br>🔔 Daily tiffins, hygienic meals, and quick delivery at your doorstep.
+  <!-- Not Logged In State -->
+  <section id="login-prompt" class="auth-prompt">
+    <div style="font-size:2rem; margin-bottom:10px;">🍱</div>
+    <h2 style="font-size:1.3rem; margin-bottom:6px;">Welcome to Shuprama Kitchen</h2>
+    <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:18px;">
+      Sign in to view your live tiffin orders, today's menu, and subscription shortcuts.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <a href="login.html" class="nav-pill primary" style="padding:11px 22px;">Login to Continue</a>
+      <a href="index.html" class="nav-pill" style="padding:11px 18px;">Explore Menu</a>
     </div>
-  </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main id="dashboard-main" class="container hidden">
+
+    <!-- Welcome Hero -->
+    <section class="welcome-card">
+      <div class="user-profile">
+        <div id="user-avatar" class="avatar">SK</div>
+        <div>
+          <span id="greeting-pill" class="greeting-pill">Verified Customer</span>
+          <h1 id="welcome-heading" class="welcome-title">Welcome back!</h1>
+          <p id="welcome-meta" class="welcome-meta">Syncing your account...</p>
+        </div>
+      </div>
+
+      <div class="hero-cta-group">
+        <a href="index.html#order-section" class="btn-hero order">🛒 Order Now</a>
+        <a href="order-history.html" class="btn-hero ghost">📦 My Orders</a>
+      </div>
+    </section>
+
+    <!-- Live Order Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Orders</span>
+        <p id="stat-total" class="stat-value">0</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Pending Delivery</span>
+        <p id="stat-pending" class="stat-value amber">0</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Delivered</span>
+        <p id="stat-delivered" class="stat-value blue">0</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Unpaid / Paid</span>
+        <p class="stat-value">
+          <span id="stat-unpaid" class="rose">0</span>
+          <span style="color:#D6D3D1; font-size:1rem;">/</span>
+          <span id="stat-paid" class="emerald">0</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: Recent Orders + Today's Menu -->
+    <section class="dashboard-grid">
+      <!-- Recent Orders -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Recent Orders</h2>
+            <p id="orders-sync-label" class="panel-subtitle">Synced live from Google Sheet</p>
+          </div>
+          <a href="order-history.html" class="panel-link">View All →</a>
+        </div>
+        <div id="recent-orders-list" class="orders-list">
+          <div class="empty-state">Loading your recent orders...</div>
+        </div>
+      </div>
+
+      <!-- Today's Menu -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="menu-heading" class="panel-title">Today's Menu</h2>
+            <p class="panel-subtitle">Fresh homestyle meals in Bareilly</p>
+          </div>
+          <a href="index.html#order-section" class="panel-link">Order →</a>
+        </div>
+        <div id="today-menu-list" class="menu-list"></div>
+      </div>
+    </section>
+
+    <!-- Quick Services Grid -->
+    <section>
+      <div class="actions-grid">
+        <a href="subscriptionorder.html" class="action-tile">
+          <div class="action-icon amber">📅</div>
+          <div>
+            <div class="action-title">Monthly Subscription</div>
+            <div class="action-desc">Save with daily tiffin plans</div>
+          </div>
+        </a>
+
+        <a href="upi://pay?pa=prateekshukla481@okaxis&pn=Shuprama%20Kitchen" target="_blank" rel="noopener noreferrer" class="action-tile">
+          <div class="action-icon emerald">💳</div>
+          <div>
+            <div class="action-title">Quick UPI Payment</div>
+            <div class="action-desc">Pay directly via any UPI app</div>
+          </div>
+        </a>
+
+        <a href="https://wa.me/916387158928" target="_blank" rel="noopener noreferrer" class="action-tile">
+          <div class="action-icon emerald">💬</div>
+          <div>
+            <div class="action-title">WhatsApp Support</div>
+            <div class="action-desc">Chat for quick help or custom tiffin</div>
+          </div>
+        </a>
+
+        <a href="https://drive.google.com/file/d/10zu3FGCTuWtg_A8HD1n5n9t8LYKBLgaB/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="action-tile">
+          <div class="action-icon blue">📄</div>
+          <div>
+            <div class="action-title">Full Weekly Menu</div>
+            <div class="action-desc">View complete menu PDF</div>
+          </div>
+        </a>
+
+        <a href="feedback.html" class="action-tile">
+          <div class="action-icon">📝</div>
+          <div>
+            <div class="action-title">Share Feedback</div>
+            <div class="action-desc">Help us improve taste &amp; delivery</div>
+          </div>
+        </a>
+
+        <a href="https://g.co/kgs/giuizwx" target="_blank" rel="noopener noreferrer" class="action-tile">
+          <div class="action-icon amber">📍</div>
+          <div>
+            <div class="action-title">Location &amp; Contact</div>
+            <div class="action-desc">Nakatiya, Bareilly • 9149153015</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Kitchen Story Banner -->
+    <section class="promo-banner">
+      <div>
+        <h3>🍱 Shuprama Kitchen — Ghar jaisa khana, har din!</h3>
+        <p>📍 Based in Nakatiya, Bareilly — Trusted by families, loved by students. Hygienic meals &amp; on-time doorstep delivery.</p>
+      </div>
+      <a href="message-from-founders.html" class="nav-pill" style="border-color:#F59E0B; background:#FFFFFF;">Message from Founders →</a>
+    </section>
+
+  </main>
 
   <script>
-    const menuToggle = document.getElementById("menu-toggle");
-    const sidebar = document.getElementById("sidebar");
-    const overlay = document.getElementById("overlay");
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const LOCAL_HISTORY_KEY = "shuprama_order_history";
+    const ADMIN_EMAIL = "prateekshukla0610@gmail.com";
 
-    menuToggle.addEventListener("click", () => {
-      sidebar.classList.toggle("show");
-      overlay.classList.toggle("show");
+    const weeklyMenu = {
+      Monday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Mix Veg Pulao + Dahi + Salad", price: 50 },
+        Dinner: { item: "Rajma / Chhole + 4 Roti + Chawal + Raita", price: 50 }
+      },
+      Tuesday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Chane ki Ghugni + 2 Paratha + Achar", price: 50 },
+        Dinner: { item: "Arhar Daal + 4 Roti + Chawal + Sabji", price: 50 }
+      },
+      Wednesday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Vegetable Khichdi + Papad", price: 50 },
+        Dinner: { item: "Soyabean + 4 Roti + Chawal + Raita", price: 50 }
+      },
+      Thursday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Soya Chunks Curry + 4 Roti + Salad", price: 50 },
+        Dinner: { item: "Moong / Masoor + 4 Roti + Chawal + Sabji", price: 50 }
+      },
+      Friday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Besan ki Kadhi + 4 Roti + Chawal", price: 50 },
+        Dinner: { item: "Malka Daal + 4 Roti + Chawal + Sabji", price: 50 }
+      },
+      Saturday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Lauki Chana Daal + 4 Roti + Achar", price: 50 },
+        Dinner: { item: "Aloo Tamatar + 4 Roti + Chawal + Raita", price: 50 }
+      },
+      Sunday: {
+        Breakfast: { item: "5 Paratha + Dry Vegetable Curry", price: 40 },
+        Lunch: { item: "Veg Pulao + Dahi + Salad", price: 50 },
+        Dinner: { item: "Paneer + 4 Roti + Chawal + Raita", price: 60 }
+      }
+    };
+
+    const sidebarEl = document.getElementById("sidebar");
+    const backdropEl = document.getElementById("drawer-backdrop");
+    const menuToggleBtn = document.getElementById("menu-toggle");
+
+    function openDrawer() {
+      sidebarEl.classList.add("open");
+      backdropEl.classList.add("open");
+      menuToggleBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeDrawer() {
+      sidebarEl.classList.remove("open");
+      backdropEl.classList.remove("open");
+      menuToggleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleDrawer() {
+      if (sidebarEl.classList.contains("open")) closeDrawer();
+      else openDrawer();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
     });
 
-    overlay.addEventListener("click", () => {
-      sidebar.classList.remove("show");
-      overlay.classList.remove("show");
-    });
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
-    function logout() {
-      localStorage.removeItem("user");
+    function normalizeEmail(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function normalizePhone10(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : "";
+    }
+
+    function getGreeting() {
+      const hr = new Date().getHours();
+      if (hr < 12) return "Good Morning";
+      if (hr < 17) return "Good Afternoon";
+      return "Good Evening";
+    }
+
+    function renderTodayMenu() {
+      const todayName = new Date().toLocaleString("en-US", { weekday: "long" });
+      const dayMenu = weeklyMenu[todayName] || weeklyMenu.Monday;
+      document.getElementById("menu-heading").textContent = `${todayName}'s Menu`;
+
+      const slots = [
+        { key: "Breakfast", icon: "🌅" },
+        { key: "Lunch", icon: "☀️" },
+        { key: "Dinner", icon: "🌙" }
+      ];
+
+      document.getElementById("today-menu-list").innerHTML = slots.map(({ key, icon }) => {
+        const entry = dayMenu[key];
+        return `
+          <div class="menu-slot-card">
+            <div>
+              <div class="menu-slot-name">${icon} ${key}</div>
+              <div class="menu-slot-item">${escapeHtml(entry.item)}</div>
+            </div>
+            <span class="menu-price-pill">₹${entry.price}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function cleanKey(k) {
+      return String(k || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function pickAny(map, keys, fallback = "") {
+      for (const k of keys) {
+        if (map[k] !== undefined && map[k] !== null && String(map[k]).trim() !== "") {
+          return map[k];
+        }
+      }
+      return fallback;
+    }
+
+    function normalizeOrderRecord(raw) {
+      const map = {};
+      Object.keys(raw || {}).forEach(k => { map[cleanKey(k)] = raw[k]; });
+      const orderId = String(pickAny(map, ["orderid", "orderno", "ordernumber", "id"], "")).trim();
+      if (!orderId) return null;
+
+      const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
+      const email = normalizeEmail(pickAny(map, ["email", "emailid", "emailaddress", "useremail"], ""));
+      const meal = String(pickAny(map, ["meal", "item", "tiffin"], "Tiffin")).trim();
+      const quantity = Math.max(1, Number(pickAny(map, ["quantity", "qty"], 1)) || 1);
+      const rawDate = String(pickAny(map, ["deliverydate", "orderdate", "date"], "")).trim();
+      let deliveryDate = rawDate;
+      if (/^\d{4}-\d{2}-\d{2}T/.test(rawDate)) {
+        const d = new Date(rawDate);
+        if (!Number.isNaN(d.getTime())) {
+          deliveryDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+      }
+
+      const rawTs = String(pickAny(map, ["submittedat", "createdat", "timestamp"], "")).trim();
+      const payRaw = String(pickAny(map, ["paymentstatus", "payment", "paid"], "")).trim().toLowerCase();
+      const delRaw = String(pickAny(map, ["deliverystatus", "delivery", "delivered"], "")).trim().toLowerCase();
+      const stRaw = String(pickAny(map, ["status"], "")).trim().toLowerCase();
+
+      const paid = payRaw === "paid" || payRaw === "true" || stRaw === "paid" || stRaw === "completed";
+      const delivered = delRaw === "delivered" || delRaw === "true" || stRaw === "delivered" || stRaw === "completed";
+
+      return {
+        orderId,
+        phone,
+        email,
+        meal,
+        quantity,
+        deliveryDate: deliveryDate || "—",
+        rawTs,
+        paid,
+        delivered
+      };
+    }
+
+    function parseTimestampScore(ord) {
+      if (ord.rawTs) {
+        const parsed = Date.parse(ord.rawTs);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      const digits = Number(String(ord.orderId || "").replace(/\D/g, ""));
+      return Number.isFinite(digits) ? digits : 0;
+    }
+
+    async function loadDashboardOrders(account) {
+      const byId = new Map();
+      const addOrders = (items, priority) => {
+        items.forEach(item => {
+          if (!item) return;
+          const matchesUser = Boolean(
+            (account.email && item.email && account.email === item.email) ||
+            (account.phone10 && item.phone && account.phone10 === item.phone)
+          );
+          if (!matchesUser) return;
+          const key = item.orderId.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const prev = byId.get(key);
+          if (!prev || priority >= prev._priority) {
+            byId.set(key, { ...item, _priority: priority });
+          }
+        });
+      };
+
+      try {
+        const local = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
+        if (Array.isArray(local)) addOrders(local.map(normalizeOrderRecord), 1);
+      } catch (e) {}
+
+      try {
+        const url = new URL(APPS_SCRIPT_URL);
+        if (account.phone10) url.searchParams.set("phone", account.phone10);
+        if (account.email) url.searchParams.set("email", account.email);
+        url.searchParams.set("_t", Date.now().toString());
+        const res = await fetch(url.toString());
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.orders)) {
+          addOrders(data.orders.map(normalizeOrderRecord), 2);
+          document.getElementById("orders-sync-label").textContent = "Synced live from Google Sheet";
+        }
+      } catch (e) {
+        document.getElementById("orders-sync-label").textContent = "Showing saved local orders";
+      }
+
+      const orders = Array.from(byId.values()).sort((a, b) => parseTimestampScore(b) - parseTimestampScore(a));
+      document.getElementById("stat-total").textContent = orders.length;
+      document.getElementById("stat-delivered").textContent = orders.filter(o => o.delivered).length;
+      document.getElementById("stat-pending").textContent = orders.filter(o => !o.delivered).length;
+      document.getElementById("stat-paid").textContent = orders.filter(o => o.paid).length;
+      document.getElementById("stat-unpaid").textContent = orders.filter(o => !o.paid).length;
+
+      const listEl = document.getElementById("recent-orders-list");
+      if (!orders.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            No orders placed yet. <a href="index.html#order-section" style="color:var(--brand-deep); font-weight:700; text-decoration:underline;">Place your first order →</a>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = orders.slice(0, 4).map(ord => `
+        <div class="order-row">
+          <div>
+            <div class="order-id">${escapeHtml(ord.orderId)}</div>
+            <div class="order-sub">${escapeHtml(ord.meal)} × ${escapeHtml(ord.quantity)} • Delivery: ${escapeHtml(ord.deliveryDate)}</div>
+          </div>
+          <div class="badge-group">
+            <span class="badge ${ord.delivered ? "delivered" : "pending"}">${ord.delivered ? "✅ Delivered" : "⏳ Pending"}</span>
+            <span class="badge ${ord.paid ? "paid" : "unpaid"}">${ord.paid ? "💳 Paid" : "❌ Unpaid"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getStoredUser() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("user") || "null");
+        if (!raw || typeof raw !== "object") return null;
+        const email = normalizeEmail(raw.email);
+        const phone10 = normalizePhone10(raw.phone);
+        const name = String(raw.name || "").trim();
+        if (!email && !phone10) return null;
+        return { name, email, phone10 };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyUserSession(fbUser) {
+      const stored = getStoredUser();
+      const email = normalizeEmail((fbUser && fbUser.email) || (stored && stored.email));
+      const phone10 = normalizePhone10((fbUser && fbUser.phoneNumber) || (stored && stored.phone10));
+      const name = String((fbUser && fbUser.displayName) || (stored && stored.name) || "").trim();
+
+      const promptEl = document.getElementById("login-prompt");
+      const mainEl = document.getElementById("dashboard-main");
+      const logoutBtn = document.getElementById("top-logout-btn");
+
+      if (!email && !phone10) {
+        mainEl.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        promptEl.classList.add("show");
+        return;
+      }
+
+      promptEl.classList.remove("show");
+      mainEl.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      const displayName = name || (email ? email.split("@")[0] : `+91 ${phone10}`);
+      const initials = displayName.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "SK";
+      document.getElementById("user-avatar").textContent = initials;
+      document.getElementById("greeting-pill").textContent = `${getGreeting()} • Verified`;
+      document.getElementById("welcome-heading").textContent = `Welcome, ${displayName}!`;
+      document.getElementById("welcome-meta").textContent = [
+        email ? `📧 ${email}` : "",
+        phone10 ? `📱 +91 ${phone10}` : ""
+      ].filter(Boolean).join("   •   ");
+
+      const isAdmin = Boolean(fbUser && email === ADMIN_EMAIL);
+      document.getElementById("top-admin-btn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("sidebar-admin-link").classList.toggle("hidden", !isAdmin);
+
+      renderTodayMenu();
+      loadDashboardOrders({ email, phone10 });
+    }
+
+    async function logoutUser() {
+      closeDrawer();
+      try { localStorage.removeItem("user"); } catch (e) {}
+      try { await firebase.auth().signOut(); } catch (e) {}
       window.location.href = "login.html";
     }
 
-    // Display user name + email
-    const user = JSON.parse(localStorage.getItem("user"));
-    if (user?.email || user?.phone) {
-      const name = user.email?.split('@')[0] || user.phone;
-      document.getElementById("user-name").innerHTML = `👋 Welcome, <strong>${name}</strong><br>📧 ${user.email || user.phone}`;
-    }
+    firebase.auth().onAuthStateChanged(applyUserSession);
   </script>
-
 </body>
 </html>
