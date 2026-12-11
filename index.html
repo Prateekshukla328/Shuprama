@@ -1322,7 +1322,7 @@
 
   <!-- Google Sheets + Order History + Pop-up Logic -->
   <script>
-    const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyKrq1I00QVRCHHMwhs83SYXtpklm0EL85ooz1jUNYfzAMx13GSGwZgJlosa67vq4nBLA/exec";
     const ORDER_HISTORY_STORAGE_KEY = "shuprama_order_history";
 
     const popupEl = document.getElementById("order-popup");
@@ -1524,11 +1524,7 @@
           status: "New",
           paymentStatus: "Unpaid",
           deliveryStatus: "Pending",
-          menuItem: pricing.menuItem,
-          unitPrice: pricing.unitPrice,
-          totalAmount: pricing.totalAmount,
-          day: today,
-          source: "Shuprama Web"
+          totalAmount: pricing.totalAmount
         };
 
         isSubmittingOrder = true;
