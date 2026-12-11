@@ -78,40 +78,39 @@
   </style>
 </head>
 
-<body class="min-h-screen text-stone-800 pb-16">
+<body class="min-h-screen text-stone-800 pb-14">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-3">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-stone-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
         <img
           src="https://prateekshukla328.github.io/Shuprama/logo.png"
           alt="Shuprama Kitchen Logo"
           onerror="this.onerror=null;this.src='https://placehold.co/80x80/FF6B6B/FFFFFF?text=SK';"
-          class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm bg-brand-50"
+          class="w-10 h-10 rounded-full object-cover border border-stone-200 bg-brand-50"
         />
         <div>
-          <span class="font-display font-extrabold text-base sm:text-lg text-stone-900 block leading-none">
+          <span class="font-display font-extrabold text-base text-stone-900 block leading-none">
             Shuprama Kitchen
           </span>
-          <span class="text-[11px] font-bold text-brand-600 tracking-wider uppercase">
+          <span class="text-[10px] font-bold text-brand-600 tracking-wider uppercase">
             Admin Command Center
           </span>
         </div>
       </a>
 
-      <nav class="flex items-center gap-2 sm:gap-3">
-        <a href="order-history.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200/70 transition-all">
+      <nav class="flex items-center gap-2">
+        <a href="order-history.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200/70">
           Order History
         </a>
-        <a href="index.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-white hover:bg-brand-50 hover:text-brand-600 border border-stone-200 transition-all">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-white hover:bg-brand-50 hover:text-brand-600 border border-stone-200">
           Order Page
         </a>
         <button
           id="header-signout-btn"
           type="button"
           onclick="signOutAdmin()"
-          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer"
+          class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer"
         >
           Sign Out
         </button>
@@ -119,63 +118,57 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5">
 
-    <!-- Checking Auth -->
-    <div id="auth-loading" class="bg-white/95 rounded-3xl border border-stone-200/80 p-12 text-center shadow-sm max-w-md mx-auto">
+    <div id="auth-loading" class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center shadow-sm max-w-md mx-auto">
       <div class="spinner mx-auto mb-3"></div>
       <p class="text-stone-600 text-sm font-medium">Verifying admin account...</p>
     </div>
 
-    <!-- Access Denied / Login Required -->
-    <section id="access-denied" class="hidden bg-white/95 rounded-3xl border border-stone-200/80 shadow-lg p-8 sm:p-12 text-center max-w-xl mx-auto space-y-5">
-      <div class="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto text-2xl">
+    <section id="access-denied" class="hidden bg-white/95 rounded-3xl border border-stone-200/80 shadow-lg p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto text-2xl">
         🛡️
       </div>
       <h1 id="denied-title" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">
         Restricted Admin Access
       </h1>
-      <p id="denied-message" class="text-stone-500 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+      <p id="denied-message" class="text-stone-500 text-sm max-w-md mx-auto">
         Access is strictly limited to <span class="font-semibold text-stone-800">prateekshukla0610@gmail.com</span>.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-        <a
-          href="login.html"
-          class="px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold text-sm sm:text-base shadow-sm"
-        >
+        <a href="login.html" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold text-sm">
           Go to Login
         </a>
         <button
           id="denied-switch-btn"
           type="button"
           onclick="signOutAdmin()"
-          class="hidden px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm cursor-pointer"
+          class="hidden px-5 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm cursor-pointer"
         >
           Sign Out Current Account
         </button>
       </div>
     </section>
 
-    <!-- Full Access Admin Dashboard -->
-    <div id="admin-dashboard" class="hidden space-y-6">
+    <div id="admin-dashboard" class="hidden space-y-5">
 
       <!-- Top Banner -->
-      <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="admin-email-badge">prateekshukla0610@gmail.com</span>
           </div>
-          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
             Full Order Control Panel
           </h1>
-          <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm mt-1">
+          <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm mt-0.5">
             Ready to sync orders from Google Sheet.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer">
             <span>📄 Import CSV</span>
             <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
           </label>
@@ -183,7 +176,7 @@
           <button
             type="button"
             onclick="loadAllOrders()"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer"
           >
             <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -194,50 +187,59 @@
       </section>
 
       <!-- Counts -->
-      <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Total</span>
-          <p id="cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-1">0</p>
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Total</span>
+          <p id="cnt-total" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 mt-0.5">0</p>
         </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Pending</span>
-          <p id="cnt-pending" class="font-display text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending</span>
+          <p id="cnt-pending" class="font-display text-xl sm:text-2xl font-extrabold text-amber-700 mt-0.5">0</p>
         </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Delivered</span>
-          <p id="cnt-delivered" class="font-display text-2xl font-extrabold text-blue-700 mt-1">0</p>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Delivered</span>
+          <p id="cnt-delivered" class="font-display text-xl sm:text-2xl font-extrabold text-blue-700 mt-0.5">0</p>
         </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Unpaid</span>
-          <p id="cnt-unpaid" class="font-display text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Unpaid</span>
+          <p id="cnt-unpaid" class="font-display text-xl sm:text-2xl font-extrabold text-rose-600 mt-0.5">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 bg-white/95 rounded-2xl border border-stone-200/80 p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Paid</span>
-          <p id="cnt-paid" class="font-display text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        <div class="col-span-2 sm:col-span-1 bg-white/95 rounded-2xl border border-stone-200/80 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Paid</span>
+          <p id="cnt-paid" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
         </div>
       </section>
 
-      <!-- Filters & Search -->
-      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All Orders</button>
-          <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">⏳ Pending</button>
-          <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">✅ Delivered</button>
-          <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">❌ Unpaid</button>
-          <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">💳 Paid</button>
+      <!-- Filters + Search + Customer Account View -->
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
+          <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">⏳ Pending</button>
+          <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">✅ Delivered</button>
+          <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">❌ Unpaid</button>
+          <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">💳 Paid</button>
         </div>
 
-        <input
-          type="search"
-          id="admin-search"
-          oninput="setSearch(this.value)"
-          placeholder="Search Order ID, name, mobile, meal, date..."
-          class="w-full md:w-80 px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
-        />
+        <div class="flex items-center gap-2 w-full lg:w-auto">
+          <input
+            type="search"
+            id="admin-search"
+            oninput="setSearch(this.value)"
+            placeholder="Order ID, name, mobile, email..."
+            class="w-full lg:w-72 px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
+          />
+          <button
+            type="button"
+            onclick="openCustomerAccount(document.getElementById('admin-search').value)"
+            class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
+          >
+            Account View
+          </button>
+        </div>
       </section>
 
       <!-- Orders List -->
-      <section id="admin-orders-container" class="space-y-4">
+      <section id="admin-orders-container" class="space-y-3.5">
         <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
           <div class="spinner mx-auto mb-3"></div>
           <p class="text-stone-500 text-sm font-medium">Loading orders...</p>
@@ -249,54 +251,54 @@
 
   <!-- Full Edit Modal -->
   <div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5">
-      <div class="flex items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Modify Order</span>
-          <h2 id="modal-order-id-title" class="font-display text-lg sm:text-xl font-extrabold text-stone-900"></h2>
+          <h2 id="modal-order-id-title" class="font-display text-lg font-extrabold text-stone-900"></h2>
         </div>
         <button type="button" onclick="closeEditModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
           Close
         </button>
       </div>
 
-      <form id="edit-order-form" onsubmit="submitFullOrderEdit(event)" class="space-y-4 text-sm">
+      <form id="edit-order-form" onsubmit="submitFullOrderEdit(event)" class="space-y-3.5 text-sm">
         <input type="hidden" id="edit-original-order-id" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Customer Name</label>
-            <input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <input type="text" id="edit-name" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Mobile (10 digits)</label>
-            <input type="text" id="edit-phone" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <input type="text" id="edit-phone" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Meal</label>
-            <input type="text" id="edit-meal" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <input type="text" id="edit-meal" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Quantity</label>
-            <input type="number" min="1" id="edit-quantity" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <input type="number" min="1" id="edit-quantity" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Date</label>
-            <input type="text" id="edit-delivery-date" placeholder="YYYY-MM-DD" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <input type="text" id="edit-delivery-date" placeholder="YYYY-MM-DD" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Combined Status (Optional Override)</label>
-            <input type="text" id="edit-status" placeholder="Auto or custom (e.g. Completed)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Combined Status</label>
+            <input type="text" id="edit-status" placeholder="Auto or custom (e.g. Completed)" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Payment Status</label>
-            <select id="edit-payment-status" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
+            <select id="edit-payment-status" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
               <option value="Unpaid">Unpaid</option>
               <option value="Paid">Paid</option>
             </select>
@@ -304,7 +306,7 @@
 
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Status</label>
-            <select id="edit-delivery-status" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
+            <select id="edit-delivery-status" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
               <option value="Pending">Pending</option>
               <option value="Delivered">Delivered</option>
             </select>
@@ -313,23 +315,42 @@
 
         <div>
           <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Address</label>
-          <input type="text" id="edit-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          <input type="text" id="edit-address" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Additional Instructions</label>
-          <textarea id="edit-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none"></textarea>
+          <textarea id="edit-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none"></textarea>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
-          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs sm:text-sm cursor-pointer">
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs sm:text-sm cursor-pointer">
             Cancel
           </button>
-          <button id="save-modal-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer">
+          <button id="save-modal-btn" type="submit" class="px-5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer">
             Save All Changes
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Customer Account Modal (By Mobile or Email) -->
+  <div id="customer-account-modal" class="hidden fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-100 pb-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Customer Account</span>
+          <h2 id="acc-title" class="font-display text-lg sm:text-xl font-extrabold text-stone-900"></h2>
+          <p id="acc-subtitle" class="text-xs sm:text-sm text-stone-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeCustomerAccountModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <div id="acc-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div id="acc-orders-list" class="space-y-3"></div>
     </div>
   </div>
 
@@ -338,6 +359,7 @@
     const REQUIRED_ADMIN_EMAIL = "prateekshukla0610@gmail.com";
 
     const auth = firebase.auth();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
     let isAuthorizedAdmin = false;
     let currentAdminEmail = "";
@@ -345,6 +367,7 @@
     let currentFilter = "all";
     let currentSearch = "";
     let hasLoadedInitial = false;
+    let activeAccountIdentifier = "";
 
     function normalizeEmail(val) {
       return String(val || "").trim().toLowerCase();
@@ -353,6 +376,15 @@
     function normalizePhone10(val) {
       const digits = String(val || "").replace(/\D/g, "");
       return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    function extractEmailFromText(text) {
+      const match = String(text || "").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      return match ? match[0].trim().toLowerCase() : "";
+    }
+
+    function getOrderEmail(ord) {
+      return normalizeEmail(ord.email || extractEmailFromText(ord.notes) || extractEmailFromText(ord.address));
     }
 
     function computeCombinedStatus(paymentStatus, deliveryStatus) {
@@ -379,7 +411,6 @@
       if (!allowed) {
         isAuthorizedAdmin = false;
         currentAdminEmail = "";
-        allOrders = [];
         dashEl.classList.add("hidden");
         signOutBtn.classList.add("hidden");
         deniedEl.classList.remove("hidden");
@@ -457,6 +488,9 @@
       const name = String(pickAny(map, ["customername", "name", "customer"], "")).trim();
       const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
       const meal = String(pickAny(map, ["meal", "item", "tiffin"], "")).trim();
+      const notes = String(pickAny(map, ["additionalinstructions", "notes", "instructions"], ""));
+      const address = String(pickAny(map, ["deliveryaddress", "address"], "N/A"));
+      const email = normalizeEmail(pickAny(map, ["email"], "") || extractEmailFromText(notes) || extractEmailFromText(address));
 
       const payRaw = String(pickAny(map, ["paymentstatus", "payment"], "Unpaid")).trim().toLowerCase();
       const delRaw = String(pickAny(map, ["deliverystatus", "delivery"], "Pending")).trim().toLowerCase();
@@ -471,15 +505,16 @@
         submittedAt: String(pickAny(map, ["submittedat", "createdat", "timestamp"], "N/A")),
         name: name || "Customer",
         phone,
-        address: String(pickAny(map, ["deliveryaddress", "address"], "N/A")),
+        email,
+        address,
         meal: meal || "Tiffin",
         quantity: Number(pickAny(map, ["quantity", "qty"], 1)) || 1,
         deliveryDate: String(pickAny(map, ["deliverydate", "date"], "N/A")),
-        notes: String(pickAny(map, ["additionalinstructions", "notes", "instructions"], "")),
+        notes,
         paymentStatus,
         deliveryStatus,
         status,
-        _isValidRow: Boolean(orderId && (name || meal || phone))
+        _isValidRow: Boolean(orderId && (name || meal || phone || email))
       };
     }
 
@@ -562,6 +597,8 @@
           if (statusText) {
             statusText.textContent = `${allOrders.length} order(s) synced from Sheet`;
           }
+          updateCounts();
+          renderOrders();
         } else {
           if (statusText) {
             statusText.textContent = "Could not load orders from Sheet.";
@@ -569,12 +606,13 @@
         }
       } catch (err) {
         if (statusText) {
-          statusText.textContent = "Network/CORS issue while loading Sheet — re-deploy Apps Script or Import CSV.";
+          statusText.textContent = "Network issue while syncing — showing current list.";
+        }
+        if (!allOrders.length) {
+          renderOrders();
         }
       } finally {
         if (icon) icon.classList.remove("animate-spin");
-        updateCounts();
-        renderOrders();
       }
     }
 
@@ -591,8 +629,8 @@
       document.querySelectorAll(".filter-btn").forEach((btn) => {
         const active = btn.getAttribute("data-filter") === filterKey;
         btn.className = active
-          ? "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer"
-          : "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer";
+          ? "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer"
+          : "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer";
       });
       renderOrders();
     }
@@ -650,6 +688,10 @@
         updateCounts();
         renderOrders();
 
+        if (!document.getElementById("customer-account-modal").classList.contains("hidden") && activeAccountIdentifier) {
+          openCustomerAccount(activeAccountIdentifier);
+        }
+
         if (statusText) {
           statusText.textContent = `Updated ${orderId} → ${type === "payment" ? nextPayment : nextDelivery}`;
         }
@@ -705,13 +747,14 @@
       const customStatus = document.getElementById("edit-status").value.trim();
       const address = document.getElementById("edit-address").value.trim();
       const notes = document.getElementById("edit-notes").value.trim();
+      const email = extractEmailFromText(notes) || extractEmailFromText(address);
 
       const nextStatus = customStatus || computeCombinedStatus(paymentStatus, deliveryStatus);
 
       const saveBtn = document.getElementById("save-modal-btn");
       const statusText = document.getElementById("sync-status-text");
       saveBtn.disabled = true;
-      if (statusText) statusText.textContent = `Saving full changes for ${orderId}...`;
+      if (statusText) statusText.textContent = `Saving changes for ${orderId}...`;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
@@ -745,6 +788,7 @@
                 ...ord,
                 name,
                 phone,
+                email: email || ord.email,
                 meal,
                 quantity,
                 deliveryDate,
@@ -768,6 +812,125 @@
       }
     }
 
+    function findCustomerOrders(query) {
+      const cleanQ = String(query || "").trim().toLowerCase();
+      const qPhone = normalizePhone10(cleanQ);
+      const qEmail = cleanQ.includes("@") ? normalizeEmail(cleanQ) : "";
+
+      if (!cleanQ) return [];
+
+      return allOrders.filter((ord) => {
+        const ordPhone = normalizePhone10(ord.phone);
+        const ordEmail = getOrderEmail(ord);
+        const ordName = String(ord.name || "").toLowerCase();
+
+        const phoneMatch = Boolean(qPhone && ordPhone && ordPhone === qPhone);
+        const emailMatch = Boolean(qEmail && ordEmail && ordEmail === qEmail);
+        const textMatch = !qPhone && !qEmail && (ordName.includes(cleanQ) || ordEmail.includes(cleanQ) || ordPhone.includes(cleanQ));
+
+        return phoneMatch || emailMatch || textMatch;
+      });
+    }
+
+    function openCustomerAccount(identifier) {
+      if (!isAuthorizedAdmin) return;
+      activeAccountIdentifier = String(identifier || "").trim();
+      const matched = findCustomerOrders(activeAccountIdentifier);
+
+      const titleEl = document.getElementById("acc-title");
+      const subEl = document.getElementById("acc-subtitle");
+      const statsEl = document.getElementById("acc-stats");
+      const listEl = document.getElementById("acc-orders-list");
+
+      if (!matched.length) {
+        titleEl.textContent = "Account Not Found";
+        subEl.textContent = `No orders matched "${activeAccountIdentifier}". Enter a mobile number or email.`;
+        statsEl.innerHTML = "";
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-stone-500 bg-stone-50 rounded-2xl border border-stone-200">No orders found for this customer.</div>`;
+        document.getElementById("customer-account-modal").classList.remove("hidden");
+        return;
+      }
+
+      const primary = matched[0];
+      const resolvedPhone = matched.map(o => normalizePhone10(o.phone)).find(Boolean) || "";
+      const resolvedEmail = matched.map(getOrderEmail).find(Boolean) || "";
+
+      const totalCount = matched.length;
+      const paidCount = matched.filter(o => o.paymentStatus === "Paid").length;
+      const deliveredCount = matched.filter(o => o.deliveryStatus === "Delivered").length;
+      const totalQty = matched.reduce((sum, o) => sum + (Number(o.quantity) || 1), 0);
+
+      titleEl.textContent = primary.name || "Customer Account";
+      subEl.textContent = [
+        resolvedPhone ? `Mobile: +91 ${resolvedPhone}` : "",
+        resolvedEmail ? `Email: ${resolvedEmail}` : ""
+      ].filter(Boolean).join(" • ") || "Linked Orders";
+
+      statsEl.innerHTML = `
+        <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200">
+          <span class="text-[10px] font-bold uppercase text-stone-400">Orders</span>
+          <p class="font-display text-xl font-extrabold text-stone-900 mt-0.5">${totalCount}</p>
+        </div>
+        <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200">
+          <span class="text-[10px] font-bold uppercase text-stone-400">Total Qty</span>
+          <p class="font-display text-xl font-extrabold text-stone-900 mt-0.5">${totalQty}</p>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200">
+          <span class="text-[10px] font-bold uppercase text-emerald-700">Paid</span>
+          <p class="font-display text-xl font-extrabold text-emerald-800 mt-0.5">${paidCount}/${totalCount}</p>
+        </div>
+        <div class="bg-blue-50 rounded-2xl p-3 border border-blue-200">
+          <span class="text-[10px] font-bold uppercase text-blue-700">Delivered</span>
+          <p class="font-display text-xl font-extrabold text-blue-800 mt-0.5">${deliveredCount}/${totalCount}</p>
+        </div>
+      `;
+
+      listEl.innerHTML = matched.map((ord) => {
+        const isPaid = ord.paymentStatus === "Paid";
+        const isDelivered = ord.deliveryStatus === "Delivered";
+        return `
+          <div class="bg-stone-50/80 rounded-2xl border border-stone-200 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-display font-bold text-stone-900 text-sm">${escapeHtml(ord.orderId)}</span>
+                <span class="text-xs text-stone-500 ml-2">${escapeHtml(ord.meal)} × ${escapeHtml(ord.quantity)} • Date: ${escapeHtml(ord.deliveryDate)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isDelivered ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800"}">${escapeHtml(ord.deliveryStatus)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPaid ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${escapeHtml(ord.paymentStatus)}</span>
+              </div>
+            </div>
+            <p class="text-xs text-stone-600">Address: ${escapeHtml(ord.address)}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-200/70">
+              <button
+                type="button"
+                onclick="closeCustomerAccountModal(); openEditModal('${escapeHtml(ord.orderId)}');"
+                class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-semibold cursor-pointer"
+              >
+                Edit Order
+              </button>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" ${isPaid ? "checked" : ""} onchange="toggleOrderCheckbox('${escapeHtml(ord.orderId)}', 'payment', this)" />
+                  <span>Paid</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" ${isDelivered ? "checked" : ""} onchange="toggleOrderCheckbox('${escapeHtml(ord.orderId)}', 'delivery', this)" />
+                  <span>Delivered</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("customer-account-modal").classList.remove("hidden");
+    }
+
+    function closeCustomerAccountModal() {
+      document.getElementById("customer-account-modal").classList.add("hidden");
+    }
+
     function renderOrders() {
       const container = document.getElementById("admin-orders-container");
 
@@ -778,7 +941,8 @@
         if (currentFilter === "unpaid" && ord.paymentStatus === "Paid") return false;
 
         if (currentSearch) {
-          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${ord.meal} ${ord.deliveryDate} ${ord.address} ${ord.notes}`.toLowerCase();
+          const emailVal = getOrderEmail(ord);
+          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${emailVal} ${ord.meal} ${ord.deliveryDate} ${ord.address} ${ord.notes}`.toLowerCase();
           if (!hay.includes(currentSearch)) return false;
         }
         return true;
@@ -797,13 +961,15 @@
       container.innerHTML = list.map((ord) => {
         const isPaid = ord.paymentStatus === "Paid";
         const isDelivered = ord.deliveryStatus === "Delivered";
+        const emailVal = getOrderEmail(ord);
+        const accKey = ord.phone || emailVal;
 
         return `
-          <article class="bg-white/95 rounded-3xl border border-stone-200/80 p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-stone-100">
+          <article class="bg-white/95 rounded-3xl border border-stone-200/80 p-5 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-100">
               <div>
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <span class="font-display font-extrabold text-stone-900 text-base sm:text-lg">${escapeHtml(ord.orderId)}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-extrabold text-stone-900 text-base">${escapeHtml(ord.orderId)}</span>
                   <span class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full">
                     Delivery: ${escapeHtml(ord.deliveryDate)}
                   </span>
@@ -828,42 +994,55 @@
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-50/60 rounded-2xl p-4 border border-brand-100/60">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-50/60 rounded-2xl p-3.5 border border-brand-100/60">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Meal & Quantity</span>
-                <p class="font-display font-bold text-stone-900 text-sm sm:text-base mt-0.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 block">Meal & Quantity</span>
+                <p class="font-display font-bold text-stone-900 text-sm sm:text-base">
                   ${escapeHtml(ord.meal)} <span class="text-brand-600">× ${escapeHtml(ord.quantity)}</span>
                 </p>
               </div>
               <div class="sm:text-right">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 block">Customer Mobile</span>
-                <p class="font-display font-bold text-stone-900 text-sm sm:text-base mt-0.5">
-                  ${escapeHtml(ord.phone ? "+91 " + ord.phone : "N/A")}
-                </p>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Customer Mobile</span>
+                <button
+                  type="button"
+                  onclick="openCustomerAccount('${escapeHtml(accKey)}')"
+                  class="font-display font-bold text-stone-900 hover:text-brand-600 text-sm sm:text-base underline decoration-dotted cursor-pointer"
+                >
+                  ${escapeHtml(ord.phone ? "+91 " + ord.phone : (emailVal || "Open Account"))}
+                </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
               <div class="bg-stone-50 rounded-xl p-3 border border-stone-100">
-                <span class="text-[11px] font-semibold uppercase text-stone-400 block">Customer Name</span>
+                <span class="text-[10px] font-semibold uppercase text-stone-400 block">Customer Name</span>
                 <span class="font-semibold text-stone-800">${escapeHtml(ord.name)}</span>
               </div>
               <div class="bg-stone-50 rounded-xl p-3 border border-stone-100">
-                <span class="text-[11px] font-semibold uppercase text-stone-400 block">Delivery Address</span>
+                <span class="text-[10px] font-semibold uppercase text-stone-400 block">Email / Contact</span>
+                <button
+                  type="button"
+                  onclick="openCustomerAccount('${escapeHtml(emailVal || ord.phone)}')"
+                  class="font-semibold text-stone-800 hover:text-brand-600 text-left break-all cursor-pointer"
+                >
+                  ${escapeHtml(emailVal || (ord.phone ? "+91 " + ord.phone : "N/A"))}
+                </button>
+              </div>
+              <div class="sm:col-span-2 bg-stone-50 rounded-xl p-3 border border-stone-100">
+                <span class="text-[10px] font-semibold uppercase text-stone-400 block">Delivery Address</span>
                 <span class="font-medium text-stone-800">${escapeHtml(ord.address)}</span>
               </div>
               ${
                 ord.notes
                   ? `<div class="sm:col-span-2 bg-amber-50/60 rounded-xl p-3 border border-amber-200/60">
-                      <span class="text-[11px] font-semibold uppercase text-amber-700 block">Additional Instructions</span>
+                      <span class="text-[10px] font-semibold uppercase text-amber-700 block">Additional Instructions</span>
                       <span class="font-medium text-stone-800">${escapeHtml(ord.notes)}</span>
                     </div>`
                   : ""
               }
             </div>
 
-            <!-- Checkboxes + Full Edit -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-stone-100">
               <button
                 type="button"
                 onclick="openEditModal('${escapeHtml(ord.orderId)}')"
@@ -872,7 +1051,7 @@
                 ✏️ Edit All Fields
               </button>
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none ${
                   isPaid ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-stone-50 border-stone-200 text-stone-700"
                 }">
