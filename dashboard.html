@@ -739,7 +739,7 @@
       margin-top: 1px;
     }
 
-    /* Kitchen Promo Banner (upgraded ad-box) */
+    /* Kitchen Promo Banner */
     .promo-banner {
       background: linear-gradient(135deg, #FFFDF0 0%, #FEF3C7 100%);
       border: 1px solid #FDE68A;
@@ -1035,7 +1035,7 @@
   </main>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKrq1I00QVRCHHMwhs83SYXtpklm0EL85ooz1jUNYfzAMx13GSGwZgJlosa67vq4nBLA/exec";
     const LOCAL_HISTORY_KEY = "shuprama_order_history";
     const ADMIN_EMAIL = "prateekshukla0610@gmail.com";
 
@@ -1198,7 +1198,7 @@
         email,
         meal,
         quantity,
-        deliveryDate: deliveryDate || "—",
+        deliveryDate: deliveryDate && deliveryDate !== "1899-12-31" ? deliveryDate : "—",
         rawTs,
         paid,
         delivered
