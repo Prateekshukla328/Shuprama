@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Shuprama Kitchen</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDK (Compat v10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDky00JFeTZ0pVTnLQ-LRE_0Om92ZtLJeo",
+      authDomain: "shuprama-tiffin-f6faf.firebaseapp.com",
+      databaseURL: "https://shuprama-tiffin-f6faf-default-rtdb.firebaseio.com",
+      projectId: "shuprama-tiffin-f6faf",
+      storageBucket: "shuprama-tiffin-f6faf.firebasestorage.app",
+      messagingSenderId: "513826845425",
+      appId: "1:513826845425:web:01119dda2684c74bd3af50",
+      measurementId: "G-ZT4Y0FH30W"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#FFF5F5',
+              100: '#FFE3E3',
+              200: '#FFC9C9',
+              500: '#FF6B6B',
+              600: '#FA5252',
+              700: '#E03131',
+            },
+            saffron: {
+              50: '#FFFDF0',
+              100: '#FEF3C7',
+              400: '#FECA57',
+              500: '#F59E0B',
+            },
+            cream: '#FDFBF7',
+          },
+          boxShadow: {
+            'soft': '0 14px 35px -10px rgba(28, 25, 23, 0.08), 0 4px 12px -2px rgba(255, 107, 107, 0.06)',
+            'card': '0 20px 45px -15px rgba(28, 25, 23, 0.10)',
+            'btn': '0 10px 24px -5px rgba(255, 107, 107, 0.42)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.14) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(254, 202, 87, 0.22) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(255, 107, 107, 0.08) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.10) 0px, transparent 48%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .spinner {
+      border: 2.5px solid rgba(255, 107, 107, 0.2);
+      border-top-color: #FF6B6B;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-stone-800 pb-16">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
+        <div class="relative">
+          <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand-500 to-saffron-400 blur-sm opacity-35 group-hover:opacity-60 transition-opacity"></div>
+          <img
+            src="https://prateekshukla328.github.io/Shuprama/logo.png"
+            alt="Shuprama Kitchen Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/FF6B6B/FFFFFF?text=SK';"
+            class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm bg-brand-50"
+          />
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-base sm:text-lg text-stone-900 tracking-tight block leading-none">
+            Shuprama Kitchen
+          </span>
+          <span class="text-[11px] font-bold text-brand-600 tracking-wider uppercase">
+            Kitchen Admin Console
+          </span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a
+          href="order-history.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100/80 hover:bg-stone-200/70 border border-stone-200/70 transition-all"
+        >
+          <span>Order History</span>
+        </a>
+
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-white hover:bg-brand-50 hover:text-brand-600 border border-stone-200 transition-all"
+        >
+          <span>Order Page</span>
+        </a>
+
+        <button
+          id="header-logout-btn"
+          type="button"
+          onclick="logoutAdmin()"
+          class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition-all cursor-pointer"
+        >
+          <span>Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+
+    <!-- Loading Session State -->
+    <div id="auth-loading" class="bg-white/95 rounded-3xl border border-stone-200/80 p-12 text-center shadow-soft max-w-md mx-auto">
+      <div class="spinner mx-auto mb-3"></div>
+      <p class="text-stone-600 font-medium text-sm">Verifying admin email permission...</p>
+    </div>
+
+    <!-- Unauthorized / Not Signed In State -->
+    <section id="access-denied-card" class="hidden bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-card p-8 sm:p-12 text-center max-w-xl mx-auto animate-fade-up">
+      <div class="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200/70 flex items-center justify-center mx-auto mb-5 text-rose-600 text-2xl">
+        🔐
+      </div>
+      <h1 id="access-title" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 mb-2">
+        Admin Access Restricted
+      </h1>
+      <p id="access-desc" class="text-stone-500 text-sm sm:text-base max-w-md mx-auto mb-7 leading-relaxed">
+        Only authorized admin email addresses can open this management panel.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="login.html"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold text-sm sm:text-base shadow-btn transition-all"
+        >
+          <span>Sign In With Admin Email</span>
+        </a>
+        <button
+          id="denied-signout-btn"
+          type="button"
+          onclick="logoutAdmin()"
+          class="hidden inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm transition-all cursor-pointer"
+        >
+          <span>Switch Account</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden space-y-6 animate-fade-up">
+
+      <!-- Top Banner & Refresh -->
+      <section class="bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-soft p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-100/90 text-amber-800 text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="admin-identity">Authorized Admin</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            Order Management
+          </h1>
+          <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm mt-1">
+            Ready to load orders from Google Sheet.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onclick="loadAllOrders()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+          >
+            <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Refresh Orders</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Total</span>
+          <p id="cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Pending</span>
+          <p id="cnt-pending" class="font-display text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Delivered</span>
+          <p id="cnt-delivered" class="font-display text-2xl font-extrabold text-blue-700 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Unpaid</span>
+          <p id="cnt-unpaid" class="font-display text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Paid</span>
+          <p id="cnt-paid" class="font-display text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- Filters & Search -->
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">
+            All Orders
+          </button>
+          <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            ⏳ Pending
+          </button>
+          <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            ✅ Delivered
+          </button>
+          <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            ❌ Unpaid
+          </button>
+          <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            💳 Paid
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-80">
+          <input
+            type="search"
+            id="admin-search"
+            oninput="setSearch(this.value)"
+            placeholder="Search Order ID, customer, phone, meal..."
+            class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
+          />
+        </div>
+      </section>
+
+      <!-- Orders List -->
+      <section id="admin-orders-container" class="space-y-4">
+        <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center shadow-soft">
+          <div class="spinner mx-auto mb-3"></div>
+          <p class="text-stone-500 text-sm font-medium">Loading all orders...</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+
+    // Strictly restrict admin access to these allowed email addresses (lowercase)
+    const ALLOWED_ADMIN_EMAILS = [
+      "prateekshukla0610@gmail.com"
+    ];
+
+    const auth = firebase.auth();
+
+    let authorizedAdminEmail = "";
+    let allOrders = [];
+    let currentFilter = "all";
+    let currentSearch = "";
+    let hasLoadedOnce = false;
+
+    function normalizeEmail(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function normalizePhone10(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    function getAllowedEmailSet() {
+      return new Set(
+        (Array.isArray(ALLOWED_ADMIN_EMAILS) ? ALLOWED_ADMIN_EMAILS : [])
+          .map(e => normalizeEmail(e))
+          .filter(Boolean)
+      );
+    }
+
+    function checkAdminAuthorization(firebaseUser) {
+      const allowedSet = getAllowedEmailSet();
+
+      if (allowedSet.size === 0) {
+        return { allowed: false, reason: "no_allowlist", email: "" };
+      }
+
+      if (!firebaseUser) {
+        return { allowed: false, reason: "signed_out", email: "" };
+      }
+
+      const email = normalizeEmail(firebaseUser.email);
+      if (!email || !allowedSet.has(email)) {
+        return { allowed: false, reason: "not_allowed_email", email };
+      }
+
+      if (firebaseUser.emailVerified === false) {
+        return { allowed: false, reason: "unverified_email", email };
+      }
+
+      return { allowed: true, reason: "ok", email };
+    }
+
+    function applyAuthView(firebaseUser) {
+      const loadingEl = document.getElementById("auth-loading");
+      const deniedEl = document.getElementById("access-denied-card");
+      const dashEl = document.getElementById("admin-dashboard");
+      const logoutBtn = document.getElementById("header-logout-btn");
+      const switchBtn = document.getElementById("denied-signout-btn");
+
+      loadingEl.classList.add("hidden");
+
+      const authCheck = checkAdminAuthorization(firebaseUser);
+
+      if (!authCheck.allowed) {
+        authorizedAdminEmail = "";
+        allOrders = [];
+        dashEl.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        logoutBtn.classList.remove("inline-flex");
+        deniedEl.classList.remove("hidden");
+
+        const titleEl = document.getElementById("access-title");
+        const descEl = document.getElementById("access-desc");
+
+        if (authCheck.reason === "no_allowlist") {
+          titleEl.textContent = "Admin Email Allowlist Not Configured";
+          descEl.textContent = "Add allowed admin email addresses to ALLOWED_ADMIN_EMAILS in admin.html to enable admin access.";
+          switchBtn.classList.add("hidden");
+        } else if (authCheck.reason === "not_allowed_email") {
+          titleEl.textContent = "Unauthorized Email Address";
+          descEl.textContent = `Signed in as ${authCheck.email || "current account"}, which is not on the allowed admin list.`;
+          switchBtn.classList.remove("hidden");
+        } else if (authCheck.reason === "unverified_email") {
+          titleEl.textContent = "Email Verification Required";
+          descEl.textContent = `Please verify ${authCheck.email} before accessing the admin panel.`;
+          switchBtn.classList.remove("hidden");
+        } else {
+          titleEl.textContent = "Admin Sign In Required";
+          descEl.textContent = "Please sign in with an allowed Shuprama Kitchen admin email address.";
+          switchBtn.classList.add("hidden");
+        }
+        return;
+      }
+
+      authorizedAdminEmail = authCheck.email;
+      deniedEl.classList.add("hidden");
+      switchBtn.classList.add("hidden");
+      dashEl.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      logoutBtn.classList.add("inline-flex");
+
+      document.getElementById("admin-identity").textContent = authorizedAdminEmail;
+
+      if (!hasLoadedOnce) {
+        hasLoadedOnce = true;
+        loadAllOrders();
+      }
+    }
+
+    auth.onAuthStateChanged((firebaseUser) => {
+      applyAuthView(firebaseUser);
+    });
+
+    async function logoutAdmin() {
+      authorizedAdminEmail = "";
+      try {
+        await auth.signOut();
+      } catch (e) {}
+      try {
+        localStorage.removeItem("user");
+      } catch (e) {}
+      window.location.href = "login.html";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeOrder(raw, index) {
+      const payRaw = String(raw.paymentStatus || "").trim().toLowerCase();
+      const delRaw = String(raw.deliveryStatus || "").trim().toLowerCase();
+
+      const paymentStatus = payRaw === "paid" ? "Paid" : "Unpaid";
+      const deliveryStatus = delRaw === "delivered" ? "Delivered" : "Pending";
+
+      return {
+        orderId: String(raw.orderId || `SHU-${index + 1}`),
+        submittedAt: raw.submittedAt || raw.createdAt || "N/A",
+        name: String(raw.name || "Customer"),
+        phone: normalizePhone10(raw.phone),
+        email: normalizeEmail(raw.email),
+        address: String(raw.address || "N/A"),
+        meal: String(raw.meal || "Tiffin"),
+        quantity: Number(raw.quantity || 1),
+        unitPrice: Number(raw.unitPrice || 0),
+        totalAmount: Number(raw.totalAmount || 0),
+        deliveryDate: String(raw.deliveryDate || "N/A"),
+        notes: String(raw.notes || ""),
+        paymentStatus,
+        deliveryStatus,
+        status: String(raw.status || "")
+      };
+    }
+
+    async function loadAllOrders() {
+      if (!authorizedAdminEmail) return;
+
+      const icon = document.getElementById("admin-refresh-icon");
+      const statusText = document.getElementById("sync-status-text");
+      if (icon) icon.classList.add("animate-spin");
+      if (statusText) statusText.textContent = "Syncing orders from Google Sheet...";
+
+      try {
+        const url = new URL(APPS_SCRIPT_URL);
+        url.searchParams.set("all", "true");
+        url.searchParams.set("adminEmail", authorizedAdminEmail);
+        url.searchParams.set("_t", Date.now().toString());
+
+        const res = await fetch(url.toString());
+        const data = await res.json();
+
+        if (data && data.success && Array.isArray(data.orders)) {
+          allOrders = data.orders.map(normalizeOrder);
+          if (statusText) {
+            statusText.textContent = `${allOrders.length} total order(s) synced`;
+          }
+        } else {
+          allOrders = [];
+          if (statusText) {
+            statusText.textContent = "Could not load orders. Check Apps Script deployment.";
+          }
+        }
+      } catch (err) {
+        if (statusText) {
+          statusText.textContent = "Network error while loading orders.";
+        }
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+        updateCounts();
+        renderOrders();
+      }
+    }
+
+    function updateCounts() {
+      const total = allOrders.length;
+      const delivered = allOrders.filter(o => o.deliveryStatus === "Delivered").length;
+      const pending = allOrders.filter(o => o.deliveryStatus !== "Delivered").length;
+      const paid = allOrders.filter(o => o.paymentStatus === "Paid").length;
+      const unpaid = allOrders.filter(o => o.paymentStatus !== "Paid").length;
+
+      document.getElementById("cnt-total").textContent = total;
+      document.getElementById("cnt-delivered").textContent = delivered;
+      document.getElementById("cnt-pending").textContent = pending;
+      document.getElementById("cnt-paid").textContent = paid;
+      document.getElementById("cnt-unpaid").textContent = unpaid;
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-filter") === filterKey;
+        btn.className = active
+          ? "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer"
+          : "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer";
+      });
+      renderOrders();
+    }
+
+    function setSearch(val) {
+      currentSearch = String(val || "").trim().toLowerCase();
+      renderOrders();
+    }
+
+    async function updateOrderStatus(orderId, field, nextValue, btnEl) {
+      if (!authorizedAdminEmail || !orderId) return;
+      if (btnEl) btnEl.disabled = true;
+
+      allOrders = allOrders.map((ord) => {
+        if (ord.orderId !== orderId) return ord;
+        const updated = { ...ord };
+        if (field === "payment") updated.paymentStatus = nextValue;
+        if (field === "delivery") updated.deliveryStatus = nextValue;
+        return updated;
+      });
+
+      updateCounts();
+      renderOrders();
+
+      const statusText = document.getElementById("sync-status-text");
+      if (statusText) statusText.textContent = `Updating ${orderId}...`;
+
+      try {
+        const payload = {
+          action: "updateStatus",
+          orderId: orderId,
+          adminEmail: authorizedAdminEmail,
+          paymentStatus: field === "payment" ? nextValue : undefined,
+          deliveryStatus: field === "delivery" ? nextValue : undefined
+        };
+
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (statusText) {
+          statusText.textContent = `Updated ${orderId} — ${field === "payment" ? "Payment: " + nextValue : "Delivery: " + nextValue}`;
+        }
+      } catch (e) {
+        if (statusText) {
+          statusText.textContent = `Failed to sync ${orderId} update.`;
+        }
+      }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("admin-orders-container");
+
+      const list = allOrders.filter((ord) => {
+        if (currentFilter === "delivered" && ord.deliveryStatus !== "Delivered") return false;
+        if (currentFilter === "pending" && ord.deliveryStatus === "Delivered") return false;
+        if (currentFilter === "paid" && ord.paymentStatus !== "Paid") return false;
+        if (currentFilter === "unpaid" && ord.paymentStatus === "Paid") return false;
+
+        if (currentSearch) {
+          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${ord.email} ${ord.meal} ${ord.deliveryDate} ${ord.address}`.toLowerCase();
+          if (!hay.includes(currentSearch)) return false;
+        }
+
+        return true;
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center shadow-soft">
+            <p class="font-display font-bold text-stone-800 text-base mb-1">No orders match current view</p>
+            <p class="text-stone-400 text-sm">Try changing the filter tab or clearing the search box.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((ord) => {
+        const isPaid = ord.paymentStatus === "Paid";
+        const isDelivered = ord.deliveryStatus === "Delivered";
+        const nextPayment = isPaid ? "Unpaid" : "Paid";
+        const nextDelivery = isDelivered ? "Pending" : "Delivered";
+
+        return `
+          <article class="bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 p-5 sm:p-6 shadow-soft space-y-4 animate-fade-up">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-stone-100">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-display font-extrabold text-stone-900 text-base sm:text-lg">${escapeHtml(ord.orderId)}</span>
+                  <span class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full">
+                    Delivery: ${escapeHtml(ord.deliveryDate)}
+                  </span>
+                </div>
+                <p class="text-xs text-stone-400 mt-0.5">Submitted: ${escapeHtml(String(ord.submittedAt))}</p>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isDelivered
+                    ? "bg-blue-50 text-blue-700 border border-blue-200"
+                    : "bg-amber-50 text-amber-700 border border-amber-200"
+                }">
+                  ${isDelivered ? "✅ Delivered" : "⏳ Pending"}
+                </span>
+
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isPaid
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-rose-50 text-rose-700 border border-rose-200"
+                }">
+                  ${isPaid ? "💳 Paid" : "❌ Unpaid"}
+                </span>
+              </div>
+            </div>
+
+            <!-- Meal & Amount -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-brand-50/70 via-saffron-50/70 to-stone-50 rounded-2xl p-4 border border-brand-100/60">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Meal & Quantity</span>
+                <p class="font-display font-bold text-stone-900 text-sm sm:text-base mt-0.5">
+                  ${escapeHtml(ord.meal)} <span class="text-brand-600">× ${escapeHtml(ord.quantity)}</span>
+                </p>
+              </div>
+              <div class="sm:text-right">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 block">Total Amount</span>
+                <p class="font-display font-extrabold text-stone-900 text-lg mt-0.5">
+                  ₹${escapeHtml(ord.totalAmount)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Customer Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+              <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">Customer</span>
+                <span class="font-semibold text-stone-800">${escapeHtml(ord.name)}</span>
+              </div>
+              <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">Mobile</span>
+                <span class="font-semibold text-stone-800">${escapeHtml(ord.phone ? "+91 " + ord.phone : "N/A")}</span>
+              </div>
+              <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">Email</span>
+                <span class="font-semibold text-stone-800 break-all">${escapeHtml(ord.email || "N/A")}</span>
+              </div>
+              <div class="sm:col-span-3 bg-stone-50/80 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">Delivery Address</span>
+                <span class="font-medium text-stone-800">${escapeHtml(ord.address)}</span>
+              </div>
+              ${
+                ord.notes
+                  ? `<div class="sm:col-span-3 bg-amber-50/60 rounded-xl p-3 border border-amber-200/60">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 block">Instructions</span>
+                      <span class="font-medium text-stone-800">${escapeHtml(ord.notes)}</span>
+                    </div>`
+                  : ""
+              }
+            </div>
+
+            <!-- Admin Action Buttons -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
+              <button
+                type="button"
+                onclick="updateOrderStatus('${escapeHtml(ord.orderId)}', 'payment', '${nextPayment}', this)"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  isPaid
+                    ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+                    : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                }"
+              >
+                ${isPaid ? "Mark Unpaid" : "Mark Paid"}
+              </button>
+
+              <button
+                type="button"
+                onclick="updateOrderStatus('${escapeHtml(ord.orderId)}', 'delivery', '${nextDelivery}', this)"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  isDelivered
+                    ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200"
+                    : "bg-blue-600 hover:bg-blue-700 text-white shadow-2xs"
+                }"
+              >
+                ${isDelivered ? "Mark Pending" : "Mark Delivered"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
