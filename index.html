@@ -1322,21 +1322,35 @@
 
   <!-- Google Sheets + Order History + Pop-up Logic -->
   <script>
-    const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwHbfkDlK0tk34wvLQXO19bK4GpLYZNcrWl9xcyWB0JCe8aSm2dSAvxG-F_Pc7FaAoEDQ/exec";
+    const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
     const ORDER_HISTORY_STORAGE_KEY = "shuprama_order_history";
 
     const popupEl = document.getElementById("order-popup");
     const popupSummaryEl = document.getElementById("popup-summary");
     const popupWaBtn = document.getElementById("popup-whatsapp-btn");
 
+    function normalizePhone10(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
     function openOrderPopup(orderPayload) {
       popupSummaryEl.innerHTML = `
-        <div><strong>Order ID:</strong> ${orderPayload.orderId}</div>
-        <div><strong>Name:</strong> ${orderPayload.name}</div>
-        <div><strong>Phone / Email:</strong> ${orderPayload.phone}${orderPayload.email ? ` • ${orderPayload.email}` : ""}</div>
-        <div><strong>Meal:</strong> ${orderPayload.meal} × ${orderPayload.quantity}</div>
-        <div><strong>Total Amount:</strong> ₹${orderPayload.totalAmount}</div>
-        <div><strong>Delivery Date:</strong> ${orderPayload.deliveryDate}</div>
+        <div><strong>Order ID:</strong> ${escapeHtml(orderPayload.orderId)}</div>
+        <div><strong>Name:</strong> ${escapeHtml(orderPayload.name)}</div>
+        <div><strong>Phone / Email:</strong> ${escapeHtml(orderPayload.phone)}${orderPayload.email ? ` • ${escapeHtml(orderPayload.email)}` : ""}</div>
+        <div><strong>Meal:</strong> ${escapeHtml(orderPayload.meal)} × ${escapeHtml(orderPayload.quantity)}</div>
+        <div><strong>Total Amount:</strong> ₹${escapeHtml(orderPayload.totalAmount)}</div>
+        <div><strong>Delivery Date:</strong> ${escapeHtml(orderPayload.deliveryDate)}</div>
       `;
 
       const waText = encodeURIComponent(
@@ -1397,10 +1411,19 @@
         const savedUser = JSON.parse(localStorage.getItem("user") || "null");
         if (savedUser) {
           if (savedUser.name && !nameField.value) nameField.value = savedUser.name;
-          if (savedUser.phone && !phoneField.value) phoneField.value = savedUser.phone;
-          if (savedUser.email && !emailField.value) emailField.value = savedUser.email;
+          if (savedUser.phone && !phoneField.value) phoneField.value = normalizePhone10(savedUser.phone);
+          if (savedUser.email && !emailField.value) emailField.value = String(savedUser.email).trim().toLowerCase();
         }
       } catch (e) {}
+
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        firebase.auth().onAuthStateChanged((fbUser) => {
+          if (!fbUser) return;
+          if (fbUser.displayName && !nameField.value) nameField.value = fbUser.displayName;
+          if (fbUser.phoneNumber && !phoneField.value) phoneField.value = normalizePhone10(fbUser.phoneNumber);
+          if (fbUser.email && !emailField.value) emailField.value = String(fbUser.email).trim().toLowerCase();
+        });
+      }
 
       const localToday = new Date();
       const yyyy = localToday.getFullYear();
@@ -1440,6 +1463,33 @@
         statusEl.className = `status-msg ${type}`;
       }
 
+      async function submitOrderToSheet(payload) {
+        try {
+          const res = await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data || !data.success) {
+            throw new Error((data && data.error) || "Failed to save order to Sheet");
+          }
+          return data;
+        } catch (err) {
+          // Fallback to no-cors only if running directly from file://
+          if (window.location.protocol === "file:") {
+            await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+            return { success: true, orderId: payload.orderId };
+          }
+          throw err;
+        }
+      }
+
       orderForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
@@ -1455,12 +1505,14 @@
         const order = Object.fromEntries(formData.entries());
         const quantity = Math.max(1, Math.min(20, Number(order.quantity) || 1));
         const pricing = updatePriceSummary();
-        const orderId = "SHU-" + Date.now().toString().slice(-6);
+        const orderId = "SHU" + Date.now();
+        const nowIso = new Date().toISOString();
 
         const payload = {
+          action: "createOrder",
           orderId: orderId,
           name: String(order.name || "").trim(),
-          phone: String(order.phone || "").trim(),
+          phone: normalizePhone10(order.phone),
           email: String(order.email || "").trim().toLowerCase(),
           address: String(order.address || "").trim(),
           meal: String(order.meal || "").trim(),
@@ -1470,22 +1522,22 @@
           totalAmount: pricing.totalAmount,
           deliveryDate: String(order.deliveryDate || "").trim(),
           notes: String(order.notes || "").trim(),
-          status: "Placed",
+          status: "New",
+          paymentStatus: "Unpaid",
+          deliveryStatus: "Pending",
           day: today,
           source: "Shuprama Web",
-          createdAt: new Date().toISOString()
+          createdAt: nowIso
         };
 
         submitButton.disabled = true;
         submitButton.textContent = "Submitting Order...";
 
         try {
-          await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
+          const result = await submitOrderToSheet(payload);
+          if (result && result.orderId) {
+            payload.orderId = result.orderId;
+          }
 
           saveOrderToHistory(payload);
           setStatus(
@@ -1502,7 +1554,7 @@
           if (payload.email) emailField.value = payload.email;
           updatePriceSummary();
         } catch (error) {
-          setStatus("Could not submit the order. Please try again or order via WhatsApp.", "error");
+          setStatus(`Could not submit the order: ${error.message || "Please try again or order via WhatsApp."}`, "error");
         } finally {
           submitButton.disabled = false;
           submitButton.textContent = "Submit Order";
