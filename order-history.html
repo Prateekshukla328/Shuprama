@@ -47,13 +47,82 @@
   </script>
 
   <style>
-    body {
-      background-color: #FDFBF7;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.13) 0px, transparent 46%),
-        radial-gradient(at 100% 0%, rgba(254, 202, 87, 0.20) 0px, transparent 48%);
-      -webkit-font-smoothing: antialiased;
+    :root {
+      color-scheme: light;
+      --page-cream: #fdfbf7;
     }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--page-cream);
+      background-image:
+        radial-gradient(ellipse at 0% 0%, rgba(255, 107, 107, 0.12), transparent 42rem),
+        radial-gradient(ellipse at 100% 0%, rgba(254, 202, 87, 0.16), transparent 38rem);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(232, 93, 74, 0.5);
+      outline-offset: 3px;
+    }
+
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    main {
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+
+    #authenticated-view > section,
+    #output > article,
+    #output > div {
+      box-shadow: 0 8px 26px rgba(41, 37, 36, 0.035);
+    }
+
+    #output > article {
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    #output > article:hover {
+      border-color: rgba(255, 107, 107, 0.35);
+      box-shadow: 0 12px 30px rgba(41, 37, 36, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .filter-pill {
+      transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.14);
+    }
+
+    #order-search-input::placeholder {
+      color: #a8a29e;
+    }
+
     .spinner {
       border: 2.5px solid rgba(255, 107, 107, 0.2);
       border-top-color: #FF6B6B;
@@ -63,9 +132,37 @@
       animation: spin 0.75s linear infinite;
       display: inline-block;
     }
+
     @keyframes spin { to { transform: rotate(360deg); } }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (max-width: 420px) {
+      #output > article {
+        padding: 0.85rem;
+      }
+
+      #output > article > div:first-child {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      #output > article > div:first-child > div:last-child {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 
@@ -116,7 +213,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Verified Account</span>
-              <span id="status-note" class="text-[11px] text-stone-400 truncate">Syncing...</span>
+              <span id="status-note" role="status" aria-live="polite" class="text-[11px] text-stone-400 truncate">Syncing...</span>
             </div>
             <p id="logged-in-identity" class="font-display font-bold text-stone-900 text-xs sm:text-sm truncate mt-0.5">Loading...</p>
             <p id="logged-in-sub-identity" class="text-[11px] text-stone-500 truncate hidden"></p>
@@ -159,16 +256,17 @@
 
       <section class="bg-white/95 rounded-2xl border border-stone-200/80 p-2.5 sm:p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-filter="all" onclick="setStatusFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
-          <button type="button" data-filter="pending" onclick="setStatusFilter('pending')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">⏳ Pending</button>
-          <button type="button" data-filter="delivered" onclick="setStatusFilter('delivered')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">✅ Delivered</button>
-          <button type="button" data-filter="unpaid" onclick="setStatusFilter('unpaid')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">❌ Unpaid</button>
-          <button type="button" data-filter="paid" onclick="setStatusFilter('paid')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">💳 Paid</button>
+          <button type="button" data-filter="all" aria-pressed="true" onclick="setStatusFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
+          <button type="button" data-filter="pending" aria-pressed="false" onclick="setStatusFilter('pending')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">⏳ Pending</button>
+          <button type="button" data-filter="delivered" aria-pressed="false" onclick="setStatusFilter('delivered')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">✅ Delivered</button>
+          <button type="button" data-filter="unpaid" aria-pressed="false" onclick="setStatusFilter('unpaid')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">❌ Unpaid</button>
+          <button type="button" data-filter="paid" aria-pressed="false" onclick="setStatusFilter('paid')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">💳 Paid</button>
         </div>
-        <input type="search" id="order-search-input" oninput="handleSearchInput(this.value)" placeholder="Search Order ID, meal, date..." class="w-full md:w-64 px-3 py-1.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-brand-500" />
+        <label for="order-search-input" class="sr-only">Search your orders</label>
+        <input type="search" id="order-search-input" oninput="handleSearchInput(this.value)" placeholder="Search order ID, meal, date..." class="w-full md:w-64 px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-brand-500" />
       </section>
 
-      <section id="output" class="space-y-2.5">
+      <section id="output" class="space-y-2.5" aria-live="polite" aria-busy="true">
         <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-7 text-center">
           <div class="spinner mx-auto mb-2"></div>
           <p class="text-stone-500 font-medium text-xs sm:text-sm">Fetching orders...</p>
@@ -195,6 +293,7 @@
     let activeStatusFilter = "all";
     let searchQuery = "";
     let hasFetchedInitial = false;
+    let isFetchingOrders = false;
 
     function canonicalOrderKey(id) {
       return String(id || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -522,6 +621,7 @@
       activeStatusFilter = filterKey;
       document.querySelectorAll(".filter-pill").forEach((pill) => {
         const active = pill.getAttribute("data-filter") === filterKey;
+        pill.setAttribute("aria-pressed", String(active));
         pill.className = active
           ? "filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer"
           : "filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer";
@@ -637,12 +737,24 @@
     }
 
     async function fetchAndRender() {
-      if (!currentUserAccount) return;
+      if (!currentUserAccount || isFetchingOrders) return;
 
+      isFetchingOrders = true;
       const statusNote = document.getElementById("status-note");
       const refreshIcon = document.getElementById("refresh-icon");
+      const refreshButton = document.getElementById("refresh-btn");
+      const outputEl = document.getElementById("output");
+      const sourceErrors = [];
+      let successfulSources = 0;
+      const remoteSourceCount = Number(Boolean(CSV_SHEET_URL)) + Number(Boolean(APPS_SCRIPT_URL));
+
       if (refreshIcon) refreshIcon.classList.add("animate-spin");
-      if (statusNote) statusNote.textContent = "Syncing live status...";
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.classList.add("opacity-60", "cursor-wait");
+      }
+      if (outputEl) outputEl.setAttribute("aria-busy", "true");
+      if (statusNote) statusNote.textContent = "Syncing your orders...";
 
       // Priority order: 1 (localStorage) < 2 (Published CSV) < 3 (Live Apps Script)
       const byCanonicalId = new Map();
@@ -679,10 +791,13 @@
         try {
           const sep = CSV_SHEET_URL.includes("?") ? "&" : "?";
           const res = await fetch(`${CSV_SHEET_URL}${sep}_t=${Date.now()}`);
-          if (res.ok) {
-            fromCsvRows(await res.text()).forEach(o => upsertOrder(o, 2));
-          }
-        } catch (e) {}
+          if (!res.ok) throw new Error(`Order sheet returned HTTP ${res.status}`);
+          fromCsvRows(await res.text()).forEach(o => upsertOrder(o, 2));
+          successfulSources++;
+        } catch (error) {
+          console.error("Could not sync orders from the published sheet.", error);
+          sourceErrors.push("published sheet");
+        }
       }
 
       if (APPS_SCRIPT_URL) {
@@ -692,20 +807,67 @@
           if (currentUserAccount.email) url.searchParams.set("email", currentUserAccount.email);
           url.searchParams.set("_t", Date.now().toString());
           const res = await fetch(url.toString());
+          if (!res.ok) throw new Error(`Order service returned HTTP ${res.status}`);
           const data = await res.json();
-          if (data && data.success && Array.isArray(data.orders)) {
-            fromScriptOrders(data.orders).forEach(o => upsertOrder(o, 3));
+          if (!data || data.success !== true || !Array.isArray(data.orders)) {
+            throw new Error(data && data.message ? data.message : "The order service returned an invalid response.");
           }
-        } catch (e) {}
+          fromScriptOrders(data.orders).forEach(o => upsertOrder(o, 3));
+          successfulSources++;
+        } catch (error) {
+          console.error("Could not sync orders from the live order service.", error);
+          sourceErrors.push("live order service");
+        }
       }
 
-      allUserOrders = Array.from(byCanonicalId.values())
-        .sort((a, b) => parseTimestampScore(b) - parseTimestampScore(a));
-      updateSummaryStats(allUserOrders);
-      renderFilteredOrders();
+      try {
+        allUserOrders = Array.from(byCanonicalId.values())
+          .sort((a, b) => parseTimestampScore(b) - parseTimestampScore(a));
+        updateSummaryStats(allUserOrders);
+        renderFilteredOrders();
 
-      if (refreshIcon) refreshIcon.classList.remove("animate-spin");
-      if (statusNote) statusNote.textContent = `${allUserOrders.length} order(s) synced`;
+        const syncFailed = remoteSourceCount > 0 && successfulSources === 0;
+        if (syncFailed) {
+          if (statusNote) statusNote.textContent = "Could not refresh — showing saved orders";
+          const warning = `
+            <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
+              <p class="font-semibold">We couldn't reach the order service.</p>
+              <p class="mt-1 text-xs text-rose-700">Check your internet connection and try Refresh again.${allUserOrders.length ? " These saved orders may not show the latest status." : ""}</p>
+            </div>
+          `;
+          if (allUserOrders.length) {
+            outputEl.insertAdjacentHTML("afterbegin", warning);
+          } else {
+            outputEl.innerHTML = `${warning}
+              <button type="button" onclick="fetchAndRender()" class="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Try again</button>
+            `;
+          }
+        } else if (statusNote) {
+          const suffix = sourceErrors.length ? " · some data may be out of date" : "";
+          statusNote.textContent = `${allUserOrders.length} order(s) synced${suffix}`;
+        }
+
+        if (remoteSourceCount === 0 && statusNote) {
+          statusNote.textContent = `${allUserOrders.length} saved order(s)`;
+        }
+      } catch (error) {
+        console.error("Could not render order history.", error);
+        if (statusNote) statusNote.textContent = "Could not display orders";
+        outputEl.innerHTML = `
+          <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center text-sm text-rose-800">
+            <p class="font-semibold">We couldn't display your orders.</p>
+            <p class="mt-1 text-xs">Please try refreshing the page.</p>
+          </div>
+        `;
+      } finally {
+        isFetchingOrders = false;
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+        if (refreshButton) {
+          refreshButton.disabled = false;
+          refreshButton.classList.remove("opacity-60", "cursor-wait");
+        }
+        if (outputEl) outputEl.setAttribute("aria-busy", "false");
+      }
     }
   </script>
 </body>
