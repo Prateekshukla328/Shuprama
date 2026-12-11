@@ -177,192 +177,337 @@
     <!-- Admin Dashboard -->
     <div id="admin-dashboard" class="hidden space-y-5">
 
-      <!-- Control Header Banner -->
-      <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-4 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="admin-email-badge">prateekshukla0610@gmail.com</span>
-            </span>
-            <span id="data-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-xs font-bold">
-              Google Sheet Mode
-            </span>
-            <span id="unsaved-csv-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
-              ● Unsaved CSV edits
-            </span>
-          </div>
-          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
-            Orders & Kitchen Dispatch
-          </h1>
-          <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm">
-            Ready to sync orders from Google Sheet or edit a local CSV file.
-          </p>
-        </div>
+      <!-- Section Switcher Tabs (Orders / Subscriptions / Feedback) -->
+      <nav class="bg-white/95 rounded-2xl border border-stone-200/80 p-2 flex items-center gap-2 overflow-x-auto shadow-xs">
+        <button
+          type="button"
+          id="main-tab-orders"
+          onclick="switchMainSection('orders')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-stone-900 text-white cursor-pointer transition"
+        >
+          🍱 Daily Orders
+        </button>
+        <button
+          type="button"
+          id="main-tab-subscriptions"
+          onclick="switchMainSection('subscriptions')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer transition"
+        >
+          📅 Subscriptions <span id="badge-subs-count" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 tabular-nums">0</span>
+        </button>
+        <button
+          type="button"
+          id="main-tab-feedback"
+          onclick="switchMainSection('feedback')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer transition"
+        >
+          ⭐ Customer Feedback <span id="badge-fb-count" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 tabular-nums">0</span>
+        </button>
+      </nav>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onclick="triggerCsvOpen()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
-          >
-            <span>📂 Open CSV</span>
-          </button>
-          <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
-
-          <button
-            type="button"
-            onclick="saveOrExportCsv(false)"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
-          >
-            <span id="save-csv-label">💾 Save / Export CSV</span>
-          </button>
-
-          <button
-            id="push-sheet-btn"
-            type="button"
-            onclick="pushAllToSheet()"
-            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
-          >
-            <span>☁️ Push to Sheet</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="loadAllOrders(true)"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition shadow-sm"
-          >
-            <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            <span>Sync Sheet</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- KPI Strip -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Orders</span>
-          <p id="cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">0</p>
-        </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Total Tiffins</span>
-          <p id="cnt-tiffins" class="font-display text-2xl font-extrabold text-brand-600 mt-0.5 tabular-nums">0</p>
-        </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs col-span-2 sm:col-span-1 lg:col-span-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Meal Prep (Qty)</span>
-          <div class="flex items-center gap-3 mt-1.5 text-xs font-bold">
-            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">🌅 <span id="cnt-breakfast">0</span></span>
-            <span class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 tabular-nums">☀️ <span id="cnt-lunch">0</span></span>
-            <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 tabular-nums">🌙 <span id="cnt-dinner">0</span></span>
-          </div>
-        </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending / Deliv.</span>
-          <p class="font-display text-2xl font-extrabold mt-0.5 tabular-nums">
-            <span id="cnt-pending" class="text-amber-700">0</span>
-            <span class="text-stone-300 text-base font-semibold">/</span>
-            <span id="cnt-delivered" class="text-blue-700 text-lg">0</span>
-          </p>
-        </div>
-        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Unpaid / Paid</span>
-          <p class="font-display text-2xl font-extrabold mt-0.5 tabular-nums">
-            <span id="cnt-unpaid" class="text-rose-600">0</span>
-            <span class="text-stone-300 text-base font-semibold">/</span>
-            <span id="cnt-paid" class="text-emerald-700 text-lg">0</span>
-          </p>
-        </div>
-      </section>
-
-      <!-- Filters, Meal, Date, Search & View Toggle -->
-      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 space-y-3 shadow-xs">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-            <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
-            <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">⏳ Pending</button>
-            <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">✅ Delivered</button>
-            <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">❌ Unpaid</button>
-            <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">💳 Paid</button>
-            <button type="button" data-filter="completed" onclick="setFilter('completed')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">🌟 Completed</button>
-          </div>
-
-          <div class="flex items-center gap-2 w-full lg:w-auto">
-            <div class="relative flex-1 lg:w-72">
-              <input
-                type="search"
-                id="admin-search"
-                oninput="setSearch(this.value)"
-                placeholder="Search ID, name, mobile, email, address..."
-                class="w-full pl-3.5 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
-              />
+      <!-- ================= ORDERS SECTION (UNCHANGED) ================= -->
+      <div id="section-orders" class="space-y-5">
+        <!-- Control Header Banner -->
+        <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-4 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="admin-email-badge">prateekshukla0610@gmail.com</span>
+              </span>
+              <span id="data-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-xs font-bold">
+                Google Sheet Mode
+              </span>
+              <span id="unsaved-csv-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
+                ● Unsaved CSV edits
+              </span>
             </div>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
+              Orders & Kitchen Dispatch
+            </h1>
+            <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm">
+              Ready to sync orders from Google Sheet or edit a local CSV file.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onclick="openCustomersDirectory()"
-              class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition"
+              onclick="triggerCsvOpen()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
             >
-              👥 Customers
+              <span>📂 Open CSV</span>
+            </button>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
+
+            <button
+              type="button"
+              onclick="saveOrExportCsv(false)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
+            >
+              <span id="save-csv-label">💾 Save / Export CSV</span>
+            </button>
+
+            <button
+              id="push-sheet-btn"
+              type="button"
+              onclick="pushAllToSheet()"
+              class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-semibold text-xs sm:text-sm cursor-pointer transition"
+            >
+              <span>☁️ Push to Sheet</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="loadAllOrders(true)"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition shadow-sm"
+            >
+              <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Sync Sheet</span>
             </button>
           </div>
-        </div>
+        </section>
 
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-stone-100 text-xs">
+        <!-- KPI Strip -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Orders</span>
+            <p id="cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Total Tiffins</span>
+            <p id="cnt-tiffins" class="font-display text-2xl font-extrabold text-brand-600 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs col-span-2 sm:col-span-1 lg:col-span-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Meal Prep (Qty)</span>
+            <div class="flex items-center gap-3 mt-1.5 text-xs font-bold">
+              <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">🌅 <span id="cnt-breakfast">0</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 tabular-nums">☀️ <span id="cnt-lunch">0</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 tabular-nums">🌙 <span id="cnt-dinner">0</span></span>
+            </div>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending / Deliv.</span>
+            <p class="font-display text-2xl font-extrabold mt-0.5 tabular-nums">
+              <span id="cnt-pending" class="text-amber-700">0</span>
+              <span class="text-stone-300 text-base font-semibold">/</span>
+              <span id="cnt-delivered" class="text-blue-700 text-lg">0</span>
+            </p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Unpaid / Paid</span>
+            <p class="font-display text-2xl font-extrabold mt-0.5 tabular-nums">
+              <span id="cnt-unpaid" class="text-rose-600">0</span>
+              <span class="text-stone-300 text-base font-semibold">/</span>
+              <span id="cnt-paid" class="text-emerald-700 text-lg">0</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- Filters, Meal, Date, Search & View Toggle -->
+        <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 space-y-3 shadow-xs">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+              <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All</button>
+              <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">⏳ Pending</button>
+              <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">✅ Delivered</button>
+              <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">❌ Unpaid</button>
+              <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">💳 Paid</button>
+              <button type="button" data-filter="completed" onclick="setFilter('completed')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer">🌟 Completed</button>
+            </div>
+
+            <div class="flex items-center gap-2 w-full lg:w-auto">
+              <div class="relative flex-1 lg:w-72">
+                <input
+                  type="search"
+                  id="admin-search"
+                  oninput="setSearch(this.value)"
+                  placeholder="Search ID, name, mobile, email, address..."
+                  class="w-full pl-3.5 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
+                />
+              </div>
+              <button
+                type="button"
+                onclick="openCustomersDirectory()"
+                class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition"
+              >
+                👥 Customers
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-stone-100 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="meal-filter" onchange="setMealFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-700 focus:outline-none focus:border-brand-500">
+                <option value="all">All Meals</option>
+                <option value="Breakfast">🌅 Breakfast</option>
+                <option value="Lunch">☀️ Lunch</option>
+                <option value="Dinner">🌙 Dinner</option>
+              </select>
+
+              <div class="inline-flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
+                <span class="text-stone-400 font-semibold">Date:</span>
+                <input type="date" id="date-filter" onchange="setDateFilter(this.value)" class="bg-transparent font-semibold text-stone-700 focus:outline-none" />
+                <button type="button" onclick="setTodayDateFilter()" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 font-semibold text-stone-700 cursor-pointer">Today</button>
+                <button id="clear-date-btn" type="button" onclick="setDateFilter('')" class="hidden px-1.5 py-0.5 rounded-lg text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">✕</button>
+              </div>
+
+              <select id="sort-order" onchange="setSortOrder(this.value)" class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-700 focus:outline-none focus:border-brand-500">
+                <option value="newest">Sort: Newest First</option>
+                <option value="oldest">Sort: Oldest First</option>
+                <option value="delivery_desc">Sort: Delivery Date (Latest)</option>
+                <option value="delivery_asc">Sort: Delivery Date (Earliest)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="showing-count-label" class="text-stone-400 font-semibold">0 orders</span>
+              <div class="inline-flex rounded-xl bg-stone-100 p-0.5 border border-stone-200">
+                <button type="button" id="view-table-btn" onclick="setViewMode('table')" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition bg-white text-stone-900 shadow-xs">Table</button>
+                <button type="button" id="view-cards-btn" onclick="setViewMode('cards')" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition text-stone-500">Cards</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bulk Actions Bar -->
+        <section id="bulk-bar" class="hidden bg-stone-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+            <span id="bulk-selected-count" class="px-2.5 py-0.5 rounded-full bg-brand-500 text-white font-bold">0</span>
+            <span>order(s) selected</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <button type="button" onclick="bulkUpdateSelected({ paymentStatus: 'Paid' })" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 cursor-pointer transition">Mark Paid</button>
+            <button type="button" onclick="bulkUpdateSelected({ deliveryStatus: 'Delivered' })" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 cursor-pointer transition">Mark Delivered</button>
+            <button type="button" onclick="saveOrExportCsv(true)" class="px-3 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 cursor-pointer transition">Export Selected CSV</button>
+            <button type="button" onclick="clearSelection()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 cursor-pointer transition">Clear</button>
+          </div>
+        </section>
+
+        <!-- Orders Container -->
+        <section id="admin-orders-container">
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
+            <div class="spinner mx-auto mb-3"></div>
+            <p class="text-stone-500 text-sm font-medium">Loading orders...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= SUBSCRIPTIONS SECTION ================= -->
+      <div id="section-subscriptions" class="hidden space-y-5">
+        <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
+              Monthly & Trial Subscriptions
+            </h2>
+            <p id="subs-status-text" class="text-stone-500 text-xs sm:text-sm mt-0.5">
+              Synced from your dedicated Subscriptions Google Sheet.
+            </p>
+          </div>
+
           <div class="flex flex-wrap items-center gap-2">
-            <select id="meal-filter" onchange="setMealFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-700 focus:outline-none focus:border-brand-500">
-              <option value="all">All Meals</option>
-              <option value="Breakfast">🌅 Breakfast</option>
-              <option value="Lunch">☀️ Lunch</option>
-              <option value="Dinner">🌙 Dinner</option>
-            </select>
+            <input
+              type="search"
+              id="subs-search"
+              oninput="renderSubscriptionsTab()"
+              placeholder="Search ID, name, mobile, plan, UTR..."
+              class="px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-brand-500"
+            />
+            <button
+              type="button"
+              onclick="loadSubscriptions(true)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition"
+            >
+              <span>🔄 Refresh</span>
+            </button>
+          </div>
+        </section>
 
-            <div class="inline-flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
-              <span class="text-stone-400 font-semibold">Date:</span>
-              <input type="date" id="date-filter" onchange="setDateFilter(this.value)" class="bg-transparent font-semibold text-stone-700 focus:outline-none" />
-              <button type="button" onclick="setTodayDateFilter()" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 font-semibold text-stone-700 cursor-pointer">Today</button>
-              <button id="clear-date-btn" type="button" onclick="setDateFilter('')" class="hidden px-1.5 py-0.5 rounded-lg text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">✕</button>
-            </div>
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Subscriptions</span>
+            <p id="subs-cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Total Value</span>
+            <p id="subs-cnt-amount" class="font-display text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">₹0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Paid</span>
+            <p id="subs-cnt-paid" class="font-display text-2xl font-extrabold text-blue-700 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Unpaid / Pending</span>
+            <p id="subs-cnt-unpaid" class="font-display text-2xl font-extrabold text-rose-600 mt-0.5 tabular-nums">0</p>
+          </div>
+        </section>
 
-            <select id="sort-order" onchange="setSortOrder(this.value)" class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-700 focus:outline-none focus:border-brand-500">
-              <option value="newest">Sort: Newest First</option>
-              <option value="oldest">Sort: Oldest First</option>
-              <option value="delivery_desc">Sort: Delivery Date (Latest)</option>
-              <option value="delivery_asc">Sort: Delivery Date (Earliest)</option>
-            </select>
+        <section id="admin-subscriptions-container">
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
+            <div class="spinner mx-auto mb-3"></div>
+            <p class="text-stone-500 text-sm font-medium">Loading subscriptions...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= FEEDBACK SECTION ================= -->
+      <div id="section-feedback" class="hidden space-y-5">
+        <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
+              Customer Feedback & Ratings
+            </h2>
+            <p id="fb-status-text" class="text-stone-500 text-xs sm:text-sm mt-0.5">
+              Synced from your dedicated Feedback Google Sheet.
+            </p>
           </div>
 
-          <div class="flex items-center gap-2">
-            <span id="showing-count-label" class="text-stone-400 font-semibold">0 orders</span>
-            <div class="inline-flex rounded-xl bg-stone-100 p-0.5 border border-stone-200">
-              <button type="button" id="view-table-btn" onclick="setViewMode('table')" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition bg-white text-stone-900 shadow-xs">Table</button>
-              <button type="button" id="view-cards-btn" onclick="setViewMode('cards')" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition text-stone-500">Cards</button>
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              id="fb-search"
+              oninput="renderFeedbackTab()"
+              placeholder="Search name, phone, meal, comment..."
+              class="px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-brand-500"
+            />
+            <button
+              type="button"
+              onclick="loadFeedback(true)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition"
+            >
+              <span>🔄 Refresh</span>
+            </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Bulk Actions Bar -->
-      <section id="bulk-bar" class="hidden bg-stone-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-          <span id="bulk-selected-count" class="px-2.5 py-0.5 rounded-full bg-brand-500 text-white font-bold">0</span>
-          <span>order(s) selected</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <button type="button" onclick="bulkUpdateSelected({ paymentStatus: 'Paid' })" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 cursor-pointer transition">Mark Paid</button>
-          <button type="button" onclick="bulkUpdateSelected({ deliveryStatus: 'Delivered' })" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 cursor-pointer transition">Mark Delivered</button>
-          <button type="button" onclick="saveOrExportCsv(true)" class="px-3 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 cursor-pointer transition">Export Selected CSV</button>
-          <button type="button" onclick="clearSelection()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 cursor-pointer transition">Clear</button>
-        </div>
-      </section>
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Responses</span>
+            <p id="fb-cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Avg Overall</span>
+            <p id="fb-avg-overall" class="font-display text-2xl font-extrabold text-amber-600 mt-0.5 tabular-nums">—</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600">Avg Food</span>
+            <p id="fb-avg-food" class="font-display text-2xl font-extrabold text-orange-700 mt-0.5 tabular-nums">—</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-3.5 shadow-xs">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Avg Delivery</span>
+            <p id="fb-avg-delivery" class="font-display text-2xl font-extrabold text-blue-700 mt-0.5 tabular-nums">—</p>
+          </div>
+        </section>
 
-      <!-- Orders Container -->
-      <section id="admin-orders-container">
-        <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
-          <div class="spinner mx-auto mb-3"></div>
-          <p class="text-stone-500 text-sm font-medium">Loading orders...</p>
-        </div>
-      </section>
+        <section id="admin-feedback-container">
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
+            <div class="spinner mx-auto mb-3"></div>
+            <p class="text-stone-500 text-sm font-medium">Loading feedback...</p>
+          </div>
+        </section>
+      </div>
 
     </div>
   </main>
@@ -523,6 +668,8 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKrq1I00QVRCHHMwhs83SYXtpklm0EL85ooz1jUNYfzAMx13GSGwZgJlosa67vq4nBLA/exec";
+    const SUBSCRIPTION_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXcd6xawQOiXXr7t4GuhjBnR2YpM5qu84RqqySMJM6tGTajrDIkNqYEb3t674CgnaQ/exec";
+    const FEEDBACK_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxonLLuhJ8jY5Trwn3PHG4whcb1TI8p-Pg6GD_6R8SZQ4s_mLAQ2PhhP_XMg4O_bD0tCg/exec";
     const REQUIRED_ADMIN_EMAIL = "prateekshukla0610@gmail.com";
     const DRAFT_STORAGE_KEY = "shuprama_admin_csv_draft_v1";
 
@@ -549,6 +696,8 @@
     let isAuthorizedAdmin = false;
     let currentAdminEmail = "";
     let allOrders = [];
+    let allSubscriptions = [];
+    let allFeedback = [];
     let selectedOrderIds = new Set();
 
     let currentFilter = "all";
@@ -565,6 +714,21 @@
     let hasLoadedInitial = false;
     let activeAccountPhone = "";
     let isMutatingOrder = false;
+
+    function switchMainSection(section) {
+      const sections = ["orders", "subscriptions", "feedback"];
+      sections.forEach((key) => {
+        const panel = document.getElementById(`section-${key}`);
+        const tab = document.getElementById(`main-tab-${key}`);
+        const active = key === section;
+        if (panel) panel.classList.toggle("hidden", !active);
+        if (tab) {
+          tab.className = active
+            ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-stone-900 text-white cursor-pointer transition"
+            : "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-stone-100 text-stone-600 hover:bg-stone-200/70 cursor-pointer transition";
+        }
+      });
+    }
 
     function normalizeEmail(val) {
       return String(val || "").trim().toLowerCase();
@@ -729,6 +893,8 @@
       if (!hasLoadedInitial) {
         hasLoadedInitial = true;
         loadAllOrders(false);
+        loadSubscriptions(false);
+        loadFeedback(false);
       }
     }
 
@@ -1144,6 +1310,239 @@
       } finally {
         if (icon) icon.classList.remove("animate-spin");
       }
+    }
+
+    /* ================= SUBSCRIPTIONS LOADER & RENDERER ================= */
+    async function loadSubscriptions(notify = false) {
+      if (!isAuthorizedAdmin) return;
+      const statusEl = document.getElementById("subs-status-text");
+      if (statusEl) statusEl.textContent = "Syncing subscriptions...";
+
+      try {
+        const url = new URL(SUBSCRIPTION_SCRIPT_URL);
+        url.searchParams.set("_t", Date.now().toString());
+        const res = await fetch(url.toString());
+        const data = await res.json();
+
+        if (data && data.success && Array.isArray(data.subscriptions)) {
+          allSubscriptions = data.subscriptions.slice().reverse();
+        } else {
+          allSubscriptions = [];
+        }
+        document.getElementById("badge-subs-count").textContent = allSubscriptions.length;
+        renderSubscriptionsTab();
+        if (statusEl) statusEl.textContent = `${allSubscriptions.length} subscription(s) loaded.`;
+        if (notify) showToast(`Synced ${allSubscriptions.length} subscriptions`, "success");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Could not reach Subscriptions sheet.";
+        if (notify) showToast("Subscriptions sync failed.", "error");
+        renderSubscriptionsTab();
+      }
+    }
+
+    function renderSubscriptionsTab() {
+      const container = document.getElementById("admin-subscriptions-container");
+      const q = String(document.getElementById("subs-search")?.value || "").trim().toLowerCase();
+
+      const total = allSubscriptions.length;
+      const totalAmt = allSubscriptions.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const paidCnt = allSubscriptions.filter(x => String(x.paymentStatus || "").toLowerCase() === "paid").length;
+      const unpaidCnt = total - paidCnt;
+
+      document.getElementById("subs-cnt-total").textContent = total;
+      document.getElementById("subs-cnt-amount").textContent = `₹${totalAmt.toLocaleString("en-IN")}`;
+      document.getElementById("subs-cnt-paid").textContent = paidCnt;
+      document.getElementById("subs-cnt-unpaid").textContent = unpaidCnt;
+
+      const list = allSubscriptions.filter(item => {
+        if (!q) return true;
+        const hay = `${item.subscriptionId} ${item.name} ${item.phone} ${item.email} ${item.plan} ${item.duration} ${item.address} ${item.paymentProof}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-12 text-center shadow-xs">
+            <p class="font-display font-bold text-stone-800 text-base mb-1">No subscriptions found</p>
+            <p class="text-stone-400 text-sm">New subscription submissions will appear here automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + list.map(sub => {
+        const isPaid = String(sub.paymentStatus || "").toLowerCase() === "paid";
+        const phone = normalizePhone10(sub.phone);
+        return `
+          <article class="bg-white/95 rounded-3xl border border-stone-200/80 p-5 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-extrabold text-stone-900 text-sm">${escapeHtml(sub.subscriptionId || "SUB")}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 border border-stone-200">
+                    ${escapeHtml(sub.subscriptionStatus || "Pending")}
+                  </span>
+                </div>
+                <p class="text-[11px] text-stone-400 mt-0.5">Submitted: ${escapeHtml(formatSubmittedAt(sub.submittedAt) || "—")}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${isPaid ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200"}">
+                ${isPaid ? "💳 Paid" : "❌ Unpaid"}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 bg-brand-50/60 rounded-2xl p-3 border border-brand-100">
+              <div>
+                <p class="font-display font-bold text-stone-900 text-sm">${escapeHtml(sub.plan || "Plan")}</p>
+                <p class="text-xs text-stone-500">${escapeHtml(sub.duration || "")} • Start: <strong class="text-stone-700">${escapeHtml(normalizeDateYYYYMMDD(sub.startDate) || "—")}</strong></p>
+              </div>
+              <div class="font-display font-extrabold text-lg text-emerald-700 tabular-nums">
+                ₹${Number(sub.amount || 0).toLocaleString("en-IN")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-100">
+                <span class="text-[10px] font-bold uppercase text-stone-400 block">Customer</span>
+                <span class="font-semibold text-stone-900">${escapeHtml(sub.name || "Customer")}</span>
+                ${phone ? `<div class="text-stone-500 tabular-nums mt-0.5">+91 ${escapeHtml(phone)} <a href="https://wa.me/91${escapeHtml(phone)}" target="_blank" rel="noopener" class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">WA</a></div>` : ""}
+                ${sub.email ? `<div class="text-[11px] text-stone-400 break-all mt-0.5">${escapeHtml(sub.email)}</div>` : ""}
+              </div>
+
+              <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-100">
+                <span class="text-[10px] font-bold uppercase text-stone-400 block">Address</span>
+                <span class="font-medium text-stone-800">${escapeHtml(sub.address || "—")}</span>
+              </div>
+            </div>
+
+            ${sub.paymentProof ? `
+              <div class="bg-amber-50/75 rounded-xl p-2.5 border border-amber-200/75 text-xs">
+                <span class="text-[10px] font-bold uppercase text-amber-700 block">Payment Proof</span>
+                <span class="font-semibold text-stone-800 break-all">${escapeHtml(sub.paymentProof)}</span>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    /* ================= FEEDBACK LOADER & RENDERER ================= */
+    async function loadFeedback(notify = false) {
+      if (!isAuthorizedAdmin) return;
+      const statusEl = document.getElementById("fb-status-text");
+      if (statusEl) statusEl.textContent = "Syncing customer feedback...";
+
+      try {
+        const url = new URL(FEEDBACK_SCRIPT_URL);
+        url.searchParams.set("_t", Date.now().toString());
+        const res = await fetch(url.toString());
+        const data = await res.json();
+
+        if (data && data.success && Array.isArray(data.feedback)) {
+          allFeedback = data.feedback.slice().reverse();
+        } else {
+          allFeedback = [];
+        }
+        document.getElementById("badge-fb-count").textContent = allFeedback.length;
+        renderFeedbackTab();
+        if (statusEl) statusEl.textContent = `${allFeedback.length} feedback response(s) loaded.`;
+        if (notify) showToast(`Synced ${allFeedback.length} feedback entries`, "success");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Could not reach Feedback sheet.";
+        if (notify) showToast("Feedback sync failed.", "error");
+        renderFeedbackTab();
+      }
+    }
+
+    function avgRating(list, field) {
+      const nums = list.map(x => Number(x[field])).filter(n => Number.isFinite(n) && n > 0);
+      if (!nums.length) return "—";
+      return (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) + " ★";
+    }
+
+    function renderFeedbackTab() {
+      const container = document.getElementById("admin-feedback-container");
+      const q = String(document.getElementById("fb-search")?.value || "").trim().toLowerCase();
+
+      document.getElementById("fb-cnt-total").textContent = allFeedback.length;
+      document.getElementById("fb-avg-overall").textContent = avgRating(allFeedback, "overallRating");
+      document.getElementById("fb-avg-food").textContent = avgRating(allFeedback, "foodQualityRating");
+      document.getElementById("fb-avg-delivery").textContent = avgRating(allFeedback, "deliveryRating");
+
+      const list = allFeedback.filter(item => {
+        if (!q) return true;
+        const hay = `${item.name} ${item.phone} ${item.email} ${item.orderType} ${item.liked} ${item.recommend} ${item.suggestions} ${item.additionalComments}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-12 text-center shadow-xs">
+            <p class="font-display font-bold text-stone-800 text-base mb-1">No feedback found</p>
+            <p class="text-stone-400 text-sm">Customer reviews submitted on feedback.html will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + list.map(fb => {
+        const phone = normalizePhone10(fb.phone);
+        const likedList = String(fb.liked || "").split(",").map(s => s.trim()).filter(Boolean);
+        return `
+          <article class="bg-white/95 rounded-3xl border border-stone-200/80 p-5 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-extrabold text-stone-900 text-sm">${escapeHtml(fb.name || "Customer")}</span>
+                  ${fb.orderType ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">${escapeHtml(fb.orderType)}</span>` : ""}
+                </div>
+                <p class="text-[11px] text-stone-400 mt-0.5">
+                  ${phone ? `+91 ${escapeHtml(phone)} • ` : ""}${escapeHtml(formatSubmittedAt(fb.submittedAt) || "—")}
+                </p>
+              </div>
+              ${fb.recommend ? `<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">${escapeHtml(fb.recommend)}</span>` : ""}
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+              <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                <span class="text-[10px] text-stone-400 block font-semibold">Food</span>
+                <strong class="text-amber-600 font-display">${escapeHtml(fb.foodQualityRating || 0)} ★</strong>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                <span class="text-[10px] text-stone-400 block font-semibold">Delivery</span>
+                <strong class="text-amber-600 font-display">${escapeHtml(fb.deliveryRating || 0)} ★</strong>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                <span class="text-[10px] text-stone-400 block font-semibold">Value</span>
+                <strong class="text-amber-600 font-display">${escapeHtml(fb.valueRating || 0)} ★</strong>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-2 border border-amber-200/70">
+                <span class="text-[10px] text-amber-800 block font-semibold">Overall</span>
+                <strong class="text-amber-700 font-display">${escapeHtml(fb.overallRating || 0)} ★</strong>
+              </div>
+            </div>
+
+            ${likedList.length ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${likedList.map(tag => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700">${escapeHtml(tag)}</span>`).join("")}
+              </div>
+            ` : ""}
+
+            ${fb.suggestions ? `
+              <div class="bg-amber-50/70 rounded-xl p-2.5 border border-amber-200/70 text-xs">
+                <span class="text-[10px] font-bold uppercase text-amber-700 block">Suggestions</span>
+                <span class="text-stone-800">${escapeHtml(fb.suggestions)}</span>
+              </div>
+            ` : ""}
+
+            ${fb.additionalComments ? `
+              <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-100 text-xs">
+                <span class="text-[10px] font-bold uppercase text-stone-400 block">Comments</span>
+                <span class="text-stone-800">${escapeHtml(fb.additionalComments)}</span>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("") + `</div>`;
     }
 
     async function pushAllToSheet() {
