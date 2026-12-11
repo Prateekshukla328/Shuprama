@@ -894,10 +894,35 @@
                 }
               </div>
 
-              <!-- Read-only Status Note -->
-              <div class="flex items-center justify-between gap-3 pt-2 border-t border-stone-100 text-[11px] text-stone-400">
-                <span>Payment & delivery status is updated by Shuprama Kitchen.</span>
-                <span>Source: ${escapeHtml(ord.source)}</span>
+              <!-- Read-Only Status Indicators (Customer cannot edit) -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+                <span class="text-[11px] font-medium text-stone-400">
+                  Status is updated only by Shuprama Kitchen.
+                </span>
+
+                <div class="flex flex-wrap items-center gap-3 pointer-events-none opacity-90">
+                  <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs sm:text-sm font-semibold text-emerald-800">
+                    <input
+                      type="checkbox"
+                      ${isPaid ? "checked" : ""}
+                      disabled
+                      aria-readonly="true"
+                      class="w-4 h-4 rounded accent-emerald-600"
+                    />
+                    <span>Paid</span>
+                  </span>
+
+                  <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50/80 border border-blue-200/80 text-xs sm:text-sm font-semibold text-blue-800">
+                    <input
+                      type="checkbox"
+                      ${isDelivered ? "checked" : ""}
+                      disabled
+                      aria-readonly="true"
+                      class="w-4 h-4 rounded accent-blue-600"
+                    />
+                    <span>Delivered</span>
+                  </span>
+                </div>
               </div>
             </article>
           `;
