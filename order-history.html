@@ -105,21 +105,10 @@
       display: inline-block;
     }
 
-    .spinner-sm {
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      width: 14px;
-      height: 14px;
-      animation: spin 0.7s linear infinite;
-      display: inline-block;
-    }
-
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
-    /* Hide scrollbar for horizontal filter pills on mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -135,7 +124,6 @@
   <!-- Sticky Top Header -->
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-      <!-- Brand Logo & Title -->
       <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
         <div class="relative">
           <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand-500 to-saffron-400 blur-sm opacity-35 group-hover:opacity-60 transition-opacity"></div>
@@ -156,7 +144,6 @@
         </div>
       </a>
 
-      <!-- Navigation Actions -->
       <nav class="flex items-center gap-2 sm:gap-3">
         <a
           href="index.html"
@@ -215,7 +202,7 @@
       </div>
     </div>
 
-    <!-- STATE 1: SIGN IN REQUIRED GATE (Shown when no authenticated user) -->
+    <!-- STATE 1: SIGN IN REQUIRED GATE -->
     <section id="login-required-card" class="hidden bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-card p-8 sm:p-12 text-center max-w-xl mx-auto animate-fade-up">
       <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500/15 to-saffron-400/25 border border-brand-200/60 flex items-center justify-center mx-auto mb-5 text-brand-600">
         <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -318,10 +305,9 @@
         </div>
       </section>
 
-      <!-- Client-Side Search & Filter Controls (Strictly scoped to logged-in user's own orders) -->
+      <!-- Client-Side Search & Filter Controls -->
       <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-          <!-- Status Filter Pills -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" role="tablist" aria-label="Filter your orders">
             <button
               type="button"
@@ -365,7 +351,6 @@
             </button>
           </div>
 
-          <!-- Search Within Own Orders Input -->
           <div class="relative w-full md:w-72">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -408,26 +393,22 @@
 
     const auth = firebase.auth();
 
-    // Application State
-    let currentUserAccount = null; // { uid, email, phone10 }
-    let allUserOrders = [];        // Strictly filtered orders belonging ONLY to currentUserAccount
+    let currentUserAccount = null;
+    let allUserOrders = [];
     let activeStatusFilter = "all";
     let searchQuery = "";
     let hasFetchedInitial = false;
 
-    // Normalize email for strict exact comparison
     function normalizeEmail(email) {
       return String(email || "").trim().toLowerCase();
     }
 
-    // Normalize phone to last 10 digits (strips +91, spaces, dashes, etc.)
     function normalizePhone10(phone) {
       const digits = String(phone || "").replace(/\D/g, "");
       if (digits.length < 10) return "";
       return digits.slice(-10);
     }
 
-    // Read localStorage saved user object safely
     function getStoredLocalUser() {
       try {
         const raw = localStorage.getItem("user");
@@ -447,7 +428,6 @@
       }
     }
 
-    // Resolve logged-in user from Firebase Auth + localStorage fallback
     function resolveAuthenticatedUser(firebaseUser) {
       const stored = getStoredLocalUser();
 
@@ -459,7 +439,6 @@
 
         if (!email && !phone10) return null;
 
-        // Keep localStorage synced with verified Firebase session
         try {
           localStorage.setItem("user", JSON.stringify({
             uid: firebaseUser.uid,
@@ -478,7 +457,6 @@
       return stored;
     }
 
-    // Sign out handler
     async function logoutUser() {
       try {
         await auth.signOut();
@@ -491,7 +469,6 @@
       window.location.href = "login.html";
     }
 
-    // Update UI view based on authentication state
     function applyAuthUIState(user) {
       const loadingState = document.getElementById("auth-loading-state");
       const loginRequiredCard = document.getElementById("login-required-card");
@@ -516,7 +493,6 @@
       headerLogoutBtn.classList.remove("hidden");
       headerLogoutBtn.classList.add("inline-flex");
 
-      // Populate account identity header
       const primaryIdentity = user.email || (user.phone10 ? `+91 ${user.phone10}` : "Verified Customer");
       const identityEl = document.getElementById("logged-in-identity");
       const subIdentityEl = document.getElementById("logged-in-sub-identity");
@@ -540,13 +516,11 @@
       }
     }
 
-    // Listen to Firebase Auth state changes + immediate localStorage check
     auth.onAuthStateChanged((firebaseUser) => {
       const resolved = resolveAuthenticatedUser(firebaseUser);
       applyAuthUIState(resolved);
     });
 
-    // Preserved CSV parser
     function parseCSV(csvText) {
       const rows = [];
       let currentRow = [];
@@ -664,12 +638,6 @@
       }
     }
 
-    function saveLocalHistory(list) {
-      try {
-        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-
     function fromLocalOrders(orders) {
       return orders.map((o, idx) => ({
         key: o.orderId || `local_${idx}`,
@@ -690,11 +658,6 @@
       }));
     }
 
-    /**
-     * STRICT SECURITY MATCHING:
-     * Never falls back to returning all orders when fields are empty.
-     * Only matches orders belonging to the currently logged-in user's exact email or 10-digit phone.
-     */
     function belongsToLoggedInUser(orderItem) {
       if (!currentUserAccount) return false;
 
@@ -712,7 +675,6 @@
       return emailMatches || phoneMatches;
     }
 
-    // Update Summary Stats for Logged-in User
     function updateSummaryStats(orders) {
       const total = orders.length;
       const delivered = orders.filter(o => o.delivered === "Delivered").length;
@@ -727,7 +689,6 @@
       document.getElementById("stat-paid").textContent = paid;
     }
 
-    // Set active filter pill ("all", "pending", "delivered", "unpaid", "paid")
     function setStatusFilter(filterKey) {
       activeStatusFilter = filterKey;
 
@@ -743,13 +704,11 @@
       renderFilteredOrders();
     }
 
-    // Handle search input within logged-in user's own orders
     function handleSearchInput(value) {
       searchQuery = String(value || "").trim().toLowerCase();
       renderFilteredOrders();
     }
 
-    // Escape HTML to prevent XSS from user-entered notes/addresses
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -759,7 +718,6 @@
         .replace(/'/g, "&#039;");
     }
 
-    // Render filtered list from allUserOrders
     function renderFilteredOrders() {
       const outputEl = document.getElementById("output");
 
@@ -825,8 +783,6 @@
         .map((ord, idx) => {
           const isPaid = ord.paid === "Paid";
           const isDelivered = ord.delivered === "Delivered";
-          const nextPaid = isPaid ? "Not Paid" : "Paid";
-          const nextDelivered = isDelivered ? "Pending" : "Delivered";
 
           return `
             <article class="bg-white/95 backdrop-blur-xl rounded-3xl border border-stone-200/80 p-5 sm:p-6 shadow-soft hover:border-brand-200/80 transition-all duration-200 space-y-4 animate-fade-up">
@@ -938,37 +894,10 @@
                 }
               </div>
 
-              <!-- Interactive Status Actions -->
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
-                <span class="text-[11px] font-medium text-stone-400">
-                  Quick Status Update
-                </span>
-
-                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onclick="toggleMark('${escapeHtml(ord.orderId)}', 'paid', '${nextPaid}', this)"
-                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                      isPaid
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
-                        : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
-                    }"
-                  >
-                    <span>${isPaid ? "✓ Paid (Mark Not Paid)" : "Mark Paid"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onclick="toggleMark('${escapeHtml(ord.orderId)}', 'delivered', '${nextDelivered}', this)"
-                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                      isDelivered
-                        ? "bg-blue-600 hover:bg-blue-700 text-white shadow-2xs"
-                        : "bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200"
-                    }"
-                  >
-                    <span>${isDelivered ? "✓ Delivered (Mark Pending)" : "Mark Delivered"}</span>
-                  </button>
-                </div>
+              <!-- Read-only Status Note -->
+              <div class="flex items-center justify-between gap-3 pt-2 border-t border-stone-100 text-[11px] text-stone-400">
+                <span>Payment & delivery status is updated by Shuprama Kitchen.</span>
+                <span>Source: ${escapeHtml(ord.source)}</span>
               </div>
             </article>
           `;
@@ -976,66 +905,6 @@
         .join("");
     }
 
-    // Toggle Paid / Delivered status with immediate UI feedback & Apps Script sync
-    async function toggleMark(orderId, markType, nextLabel, btnEl) {
-      if (!currentUserAccount) return;
-
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.style.opacity = "0.75";
-      }
-
-      // 1. Update local storage history if present
-      const localList = getLocalHistory();
-      const nextLocal = localList.map((item) => {
-        if (item.orderId === orderId) {
-          const updated = { ...item };
-          if (markType === "paid") {
-            updated.paymentStatus = nextLabel === "Paid" ? "Paid" : "Unpaid";
-          } else {
-            updated.deliveryStatus = nextLabel === "Delivered" ? "Delivered" : "Pending";
-          }
-          return updated;
-        }
-        return item;
-      });
-      saveLocalHistory(nextLocal);
-
-      // 2. Optimistically update in-memory state immediately for snappy UX
-      allUserOrders = allUserOrders.map((ord) => {
-        if (ord.orderId === orderId) {
-          return {
-            ...ord,
-            paid: markType === "paid" ? nextLabel : ord.paid,
-            delivered: markType === "delivered" ? nextLabel : ord.delivered
-          };
-        }
-        return ord;
-      });
-      updateSummaryStats(allUserOrders);
-      renderFilteredOrders();
-
-      // 3. Push status update to Apps Script if configured
-      if (APPS_SCRIPT_URL && orderId) {
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "updateStatus",
-              orderId: orderId,
-              paymentStatus: markType === "paid" ? (nextLabel === "Paid" ? "Paid" : "Unpaid") : undefined,
-              deliveryStatus: markType === "delivered" ? nextLabel : undefined
-            })
-          });
-        } catch (e) {}
-      }
-
-      setTimeout(fetchAndRender, 450);
-    }
-
-    // Fetch orders from all sources and strictly scope to currentUserAccount
     async function fetchAndRender() {
       if (!currentUserAccount) return;
 
@@ -1049,7 +918,6 @@
 
       function addUniqueScoped(list) {
         list.forEach((item) => {
-          // Enforce strict logged-in user match before adding
           if (!belongsToLoggedInUser(item)) return;
 
           const uniqueKey = `${item.orderId}_${item.email}_${item.phone}_${item.timestamp}`;
@@ -1060,10 +928,8 @@
         });
       }
 
-      // 1. Local storage orders (strictly filtered)
       addUniqueScoped(fromLocalOrders(getLocalHistory()));
 
-      // 2. Google Sheets CSV (strictly filtered)
       if (CSV_SHEET_URL) {
         try {
           const csvRes = await fetch(CSV_SHEET_URL);
@@ -1074,7 +940,6 @@
         } catch (e) {}
       }
 
-      // 3. Apps Script endpoint (pass logged-in email/phone & strictly filter response)
       if (APPS_SCRIPT_URL) {
         try {
           const url = new URL(APPS_SCRIPT_URL);
