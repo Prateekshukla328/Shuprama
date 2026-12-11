@@ -817,7 +817,7 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="orders.html" class="nav-btn">📦 My Orders</a>
+        <a href="order-history.html" class="nav-btn">📦 My Orders</a>
         <a href="login.html" class="nav-btn">👤 Login</a>
         <a href="#plans" class="nav-btn nav-btn-primary">View Plans</a>
       </nav>
@@ -1041,7 +1041,7 @@
           </div>
         </div>
 
-        <button type="submit" class="submit-btn">✅ Submit Subscription &amp; Payment Proof</button>
+        <button type="submit" id="subSubmitBtn" class="submit-btn">✅ Submit Subscription &amp; Payment Proof</button>
       </form>
     </div>
   </div>
@@ -1059,9 +1059,10 @@
   </div>
 
   <script>
+    const SUBSCRIPTION_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXcd6xawQOiXXr7t4GuhjBnR2YpM5qu84RqqySMJM6tGTajrDIkNqYEb3t674CgnaQ/exec";
     const UPI_ID = "prateekshukla481@okaxis";
     const MERCHANT_NAME = "Shuprama Kitchen";
-    const LOCAL_HISTORY_KEY = "shuprama_order_history";
+    const LOCAL_SUB_HISTORY_KEY = "shuprama_subscription_history";
 
     const PRICING = {
       monthly: {
@@ -1082,7 +1083,6 @@
 
     let currentDuration = "monthly";
     let selectedCheckout = null;
-    let uploadedProofDataUrl = "";
     let uploadedProofName = "";
 
     function setDuration(mode) {
@@ -1173,9 +1173,8 @@
 
       const reader = new FileReader();
       reader.onload = function (e) {
-        uploadedProofDataUrl = e.target.result;
         uploadedProofName = file.name;
-        document.getElementById("proofImg").src = uploadedProofDataUrl;
+        document.getElementById("proofImg").src = e.target.result;
         document.getElementById("proofFileName").textContent = file.name;
         document.getElementById("proofPreview").classList.add("show");
       };
@@ -1183,13 +1182,13 @@
     }
 
     function removeProof() {
-      uploadedProofDataUrl = "";
       uploadedProofName = "";
       document.getElementById("paymentScreenshot").value = "";
+      document.getElementById("proofImg").src = "";
       document.getElementById("proofPreview").classList.remove("show");
     }
 
-    function submitSubscription(event) {
+    async function submitSubscription(event) {
       event.preventDefault();
       if (!selectedCheckout) return;
 
@@ -1199,8 +1198,9 @@
       const startDate = document.getElementById("startDate").value;
       const address = document.getElementById("custAddress").value.trim();
       const utr = document.getElementById("utrNumber").value.trim();
+      const hasPreview = document.getElementById("proofPreview").classList.contains("show");
 
-      if (!utr && !uploadedProofDataUrl) {
+      if (!utr && !hasPreview) {
         showStatus(
           "⚠️",
           "Payment Proof Required",
@@ -1209,32 +1209,53 @@
         return;
       }
 
-      const orderId = "SHU-" + Date.now().toString().slice(-6);
+      const btn = document.getElementById("subSubmitBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+      }
+
+      const subscriptionId = "SUB" + Date.now();
       const proofSummary = [
         utr ? `UTR: ${utr}` : "",
         uploadedProofName ? `Screenshot: ${uploadedProofName}` : ""
       ].filter(Boolean).join(" | ");
 
+      const subPayload = {
+        subscriptionId,
+        submittedAt: new Date().toISOString(),
+        name,
+        phone,
+        email,
+        address,
+        plan: selectedCheckout.planName,
+        duration: selectedCheckout.durationLabel,
+        amount: selectedCheckout.price,
+        startDate,
+        paymentProof: proofSummary,
+        paymentStatus: "Unpaid",
+        subscriptionStatus: "Pending"
+      };
+
       try {
-        const existing = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
-        existing.unshift({
-          orderId,
-          createdAt: new Date().toLocaleString("en-IN"),
-          name,
-          phone,
-          email,
-          deliveryDate: startDate,
-          meal: `${selectedCheckout.planName} (${selectedCheckout.durationLabel})`,
-          quantity: 1,
-          totalAmount: selectedCheckout.price,
-          address,
-          notes: `Payment Proof -> ${proofSummary}`,
-          paymentStatus: "Paid (Verification Pending)",
-          deliveryStatus: "Pending",
-          paymentProofImage: uploadedProofDataUrl || ""
-        });
-        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(existing));
+        const existing = JSON.parse(localStorage.getItem(LOCAL_SUB_HISTORY_KEY) || "[]");
+        existing.unshift(subPayload);
+        localStorage.setItem(LOCAL_SUB_HISTORY_KEY, JSON.stringify(existing.slice(0, 50)));
       } catch (e) {}
+
+      try {
+        await fetch(SUBSCRIPTION_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(subPayload)
+        });
+      } catch (e) {}
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "✅ Submit Subscription & Payment Proof";
+      }
 
       document.getElementById("subscriptionForm").reset();
       removeProof();
@@ -1242,7 +1263,7 @@
 
       const whatsappMsg = encodeURIComponent(
         `Hello Shuprama Kitchen! New Tiffin Subscription:\n` +
-        `Order ID: ${orderId}\n` +
+        `Subscription ID: ${subscriptionId}\n` +
         `Name: ${name}\n` +
         `Plan: ${selectedCheckout.planName} (${selectedCheckout.durationLabel})\n` +
         `Amount: ₹${selectedCheckout.price}\n` +
@@ -1254,12 +1275,12 @@
       showStatus(
         "🎉",
         "Subscription Submitted!",
-        "Your subscription and payment proof have been recorded. You can also send the confirmation directly on WhatsApp for instant activation.",
+        "Your subscription details have been sent to the Subscriptions sheet. Send the proof on WhatsApp for quick verification.",
         `
-          <div><strong>Order ID:</strong> ${orderId}</div>
+          <div><strong>Subscription ID:</strong> ${subscriptionId}</div>
           <div><strong>Plan:</strong> ${selectedCheckout.planName} (${selectedCheckout.durationLabel})</div>
-          <div><strong>Amount Paid:</strong> ₹${selectedCheckout.price.toLocaleString("en-IN")}</div>
-          <div><strong>Proof Attached:</strong> ${proofSummary}</div>
+          <div><strong>Amount:</strong> ₹${selectedCheckout.price.toLocaleString("en-IN")}</div>
+          <div><strong>Proof:</strong> ${proofSummary}</div>
           <a href="https://wa.me/916387158928?text=${whatsappMsg}" target="_blank" rel="noopener"
              style="margin-top:8px; display:inline-block; text-align:center; background:#16a34a; color:#fff; text-decoration:none; padding:9px 12px; border-radius:10px; font-weight:700;">
             📲 Send Proof on WhatsApp
