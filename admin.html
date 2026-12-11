@@ -300,7 +300,7 @@
                 type="search"
                 id="admin-search"
                 oninput="setSearch(this.value)"
-                placeholder="Search ID, name, mobile, address..."
+                placeholder="Search ID, name, mobile, email, address..."
                 class="w-full pl-3.5 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
               />
             </div>
@@ -400,6 +400,11 @@
           <div>
             <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Mobile (10 digits)</label>
             <input type="tel" id="edit-phone" required pattern="[0-9]{10}" title="Enter 10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none tabular-nums" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Email</label>
+            <input type="email" id="edit-email" placeholder="customer@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
           </div>
 
           <div>
@@ -505,7 +510,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Google Sheets Integration</span>
           <h2 class="font-display text-lg font-extrabold text-stone-900">Apps Script (Code.gs) Reference</h2>
-          <p class="text-xs text-stone-500 mt-0.5">If Sheet edits or toggles fail, deploy this script in Extensions → Apps Script for your Orders sheet (Cols A–L).</p>
+          <p class="text-xs text-stone-500 mt-0.5">If Sheet edits or toggles fail, deploy this script in Extensions → Apps Script for your Orders sheet (Cols A–M with Email next to Mobile).</p>
         </div>
         <button type="button" onclick="closeScriptModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
           Close
@@ -528,12 +533,13 @@
     const REQUIRED_ADMIN_EMAIL = "prateekshukla0610@gmail.com";
     const DRAFT_STORAGE_KEY = "shuprama_admin_csv_draft_v1";
 
-    // Exact 12 columns from the Google Sheet
+    // Exact 13 columns from the Google Sheet (Email next to Mobile)
     const SHEET_HEADERS = [
       "Order ID",
       "Submitted At",
       "Customer Name",
       "Mobile",
+      "Email",
       "Delivery Address",
       "Meal",
       "Quantity",
@@ -769,6 +775,7 @@
       const submittedAt = cleanDisplayValue(pickAny(map, ["submittedat", "createdat", "timestamp"], ""));
       const name = cleanDisplayValue(pickAny(map, ["customername", "name", "customer"], ""));
       const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
+      const email = normalizeEmail(cleanDisplayValue(pickAny(map, ["email", "emailid", "emailaddress", "useremail"], "")));
       const address = cleanDisplayValue(pickAny(map, ["deliveryaddress", "address"], ""));
       const meal = cleanDisplayValue(pickAny(map, ["meal", "item", "tiffin"], ""));
       const quantity = Math.max(1, Number(pickAny(map, ["quantity", "qty"], 1)) || 1);
@@ -790,6 +797,7 @@
         submittedAt,
         name: name || "Customer",
         phone,
+        email,
         address,
         meal: meal || "Lunch",
         quantity,
@@ -861,6 +869,7 @@
           ord.submittedAt,
           ord.name,
           ord.phone,
+          ord.email,
           ord.address,
           ord.meal,
           ord.quantity,
@@ -1132,6 +1141,7 @@
             submittedAt: ord.submittedAt,
             name: ord.name,
             phone: ord.phone,
+            email: ord.email,
             address: ord.address,
             meal: ord.meal,
             quantity: ord.quantity,
@@ -1248,7 +1258,7 @@
         if (currentDateFilter && ord.deliveryDate !== currentDateFilter) return false;
 
         if (currentSearch) {
-          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${ord.meal} ${ord.deliveryDate} ${ord.address} ${ord.notes} ${ord.status}`.toLowerCase();
+          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${ord.email} ${ord.meal} ${ord.deliveryDate} ${ord.address} ${ord.notes} ${ord.status}`.toLowerCase();
           if (!hay.includes(currentSearch)) return false;
         }
         return true;
@@ -1302,7 +1312,7 @@
 
       // Google Sheet Mode
       try {
-        const isFullEdit = patch.name !== undefined || patch.address !== undefined || patch.meal !== undefined;
+        const isFullEdit = patch.name !== undefined || patch.email !== undefined || patch.address !== undefined || patch.meal !== undefined;
         const data = await postToAppsScript(
           isFullEdit
             ? {
@@ -1310,6 +1320,7 @@
                 orderId,
                 name: updated.name,
                 phone: updated.phone,
+                email: updated.email,
                 address: updated.address,
                 meal: updated.meal,
                 quantity: updated.quantity,
@@ -1411,6 +1422,7 @@
       document.getElementById("edit-original-order-id").value = ord.orderId;
       document.getElementById("edit-name").value = ord.name;
       document.getElementById("edit-phone").value = ord.phone;
+      document.getElementById("edit-email").value = ord.email;
 
       const standardMeals = ["Breakfast", "Lunch", "Dinner"];
       const mealSel = document.getElementById("edit-meal-select");
@@ -1493,6 +1505,7 @@
       const ok = await applyOrderUpdate(orderId, {
         name: document.getElementById("edit-name").value.trim(),
         phone: normalizePhone10(document.getElementById("edit-phone").value),
+        email: normalizeEmail(document.getElementById("edit-email").value),
         meal,
         quantity: Math.max(1, Number(document.getElementById("edit-quantity").value || 1)),
         deliveryDate: document.getElementById("edit-delivery-date").value.trim(),
@@ -1517,17 +1530,20 @@
         return;
       }
 
-      // Group all orders by phone (or name fallback)
+      // Group all orders by phone (or email / name fallback)
       const groups = new Map();
       allOrders.forEach(ord => {
-        const key = ord.phone || ord.name.toLowerCase();
+        const key = ord.phone || ord.email || ord.name.toLowerCase();
         if (!groups.has(key)) {
           groups.set(key, {
             key,
             name: ord.name,
             phone: ord.phone,
+            email: ord.email,
             orders: []
           });
+        } else if (!groups.get(key).email && ord.email) {
+          groups.get(key).email = ord.email;
         }
         groups.get(key).orders.push(ord);
       });
@@ -1549,7 +1565,7 @@
             <div class="bg-stone-50 rounded-2xl border border-stone-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p class="font-display font-bold text-stone-900 text-sm">${escapeHtml(c.name)}</p>
-                <p class="text-xs text-stone-500 tabular-nums">${escapeHtml(c.phone ? "+91 " + c.phone : "No Mobile")}</p>
+                <p class="text-xs text-stone-500 tabular-nums">${escapeHtml([c.phone ? "+91 " + c.phone : "", c.email].filter(Boolean).join(" • ") || "No Contact")}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <span class="px-2.5 py-1 rounded-lg bg-white border border-stone-200">${c.orders.length} orders (${qty} qty)</span>
@@ -1569,12 +1585,14 @@
       if (!isAuthorizedAdmin) return;
       const cleanQ = String(identifier || "").trim().toLowerCase();
       const qPhone = normalizePhone10(cleanQ);
+      const qEmail = cleanQ.includes("@") ? normalizeEmail(cleanQ) : "";
       activeAccountPhone = identifier;
 
       const matched = allOrders.filter(ord => {
         const pMatch = Boolean(qPhone && ord.phone && ord.phone === qPhone);
-        const nMatch = ord.name.toLowerCase().includes(cleanQ);
-        return pMatch || (!qPhone && nMatch);
+        const eMatch = Boolean(qEmail && ord.email && ord.email === qEmail);
+        const nMatch = !qPhone && !qEmail && (ord.name.toLowerCase().includes(cleanQ) || ord.email.includes(cleanQ));
+        return pMatch || eMatch || nMatch;
       });
 
       const titleEl = document.getElementById("acc-title");
@@ -1586,19 +1604,24 @@
         titleEl.textContent = "Customer Not Found";
         subEl.textContent = `No orders matched "${identifier}".`;
         statsEl.innerHTML = "";
-        listEl.innerHTML = `<div class="p-6 text-center text-sm text-stone-500 bg-stone-50 rounded-2xl border border-stone-200">Try searching by 10-digit mobile number or customer name.</div>`;
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-stone-500 bg-stone-50 rounded-2xl border border-stone-200">Try searching by 10-digit mobile number, email, or customer name.</div>`;
         document.getElementById("customer-account-modal").classList.remove("hidden");
         return;
       }
 
       const primary = matched[0];
+      const resolvedPhone = matched.map(o => o.phone).find(Boolean) || "";
+      const resolvedEmail = matched.map(o => o.email).find(Boolean) || "";
       const totalCount = matched.length;
       const paidCount = matched.filter(o => o.paymentStatus === "Paid").length;
       const deliveredCount = matched.filter(o => o.deliveryStatus === "Delivered").length;
       const totalQty = matched.reduce((sum, o) => sum + o.quantity, 0);
 
       titleEl.textContent = primary.name;
-      subEl.textContent = primary.phone ? `Mobile: +91 ${primary.phone}` : "No mobile number";
+      subEl.textContent = [
+        resolvedPhone ? `Mobile: +91 ${resolvedPhone}` : "",
+        resolvedEmail ? `Email: ${resolvedEmail}` : ""
+      ].filter(Boolean).join(" • ") || "No contact info";
 
       statsEl.innerHTML = `
         <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200">
@@ -1707,7 +1730,7 @@
                       <input type="checkbox" id="select-all-cb" ${allVisibleSelected ? "checked" : ""} class="w-4 h-4 accent-stone-900 rounded cursor-pointer" />
                     </th>
                     <th class="py-3 px-3">Order & Submitted</th>
-                    <th class="py-3 px-3">Customer & Mobile</th>
+                    <th class="py-3 px-3">Customer, Mobile & Email</th>
                     <th class="py-3 px-3">Meal & Qty</th>
                     <th class="py-3 px-3">Delivery Date</th>
                     <th class="py-3 px-3 min-w-[200px]">Address & Instructions</th>
@@ -1732,13 +1755,14 @@
                           <div class="text-[11px] text-stone-400 mt-0.5">${escapeHtml(formatSubmittedAt(ord.submittedAt) || "—")}</div>
                         </td>
                         <td class="py-3.5 px-3 align-top">
-                          <button type="button" data-account-key="${escapeHtml(ord.phone || ord.name)}" class="open-account-btn font-semibold text-stone-900 hover:text-brand-600 text-left cursor-pointer block">
+                          <button type="button" data-account-key="${escapeHtml(ord.phone || ord.email || ord.name)}" class="open-account-btn font-semibold text-stone-900 hover:text-brand-600 text-left cursor-pointer block">
                             ${escapeHtml(ord.name)}
                           </button>
                           <div class="flex items-center gap-2 mt-0.5 text-xs text-stone-500 tabular-nums">
                             <span>${escapeHtml(ord.phone || "No mobile")}</span>
                             ${ord.phone ? `<a href="https://wa.me/91${escapeHtml(ord.phone)}" target="_blank" rel="noopener" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold hover:bg-emerald-100">WA</a>` : ""}
                           </div>
+                          ${ord.email ? `<div class="text-[11px] text-stone-400 mt-0.5 break-all">${escapeHtml(ord.email)}</div>` : ""}
                         </td>
                         <td class="py-3.5 px-3 align-top whitespace-nowrap">
                           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-bold ${getMealBadgeClass(ord.meal)}">
@@ -1821,10 +1845,11 @@
                   <span>× ${escapeHtml(ord.quantity)}</span>
                 </span>
                 <div class="text-right">
-                  <button type="button" data-account-key="${escapeHtml(ord.phone || ord.name)}" class="open-account-btn font-display font-bold text-stone-900 hover:text-brand-600 text-sm cursor-pointer">
+                  <button type="button" data-account-key="${escapeHtml(ord.phone || ord.email || ord.name)}" class="open-account-btn font-display font-bold text-stone-900 hover:text-brand-600 text-sm cursor-pointer">
                     ${escapeHtml(ord.name)}
                   </button>
                   <div class="text-xs text-stone-500 tabular-nums">${escapeHtml(ord.phone ? "+91 " + ord.phone : "No Mobile")}</div>
+                  ${ord.email ? `<div class="text-[11px] text-stone-400 break-all">${escapeHtml(ord.email)}</div>` : ""}
                 </div>
               </div>
 
@@ -1928,6 +1953,52 @@ function jsonOut(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function cleanHeaderKey(h) {
+  return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function ensureEmailColumn(sheet) {
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < 4) return;
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  const hasEmail = headers.some(h => {
+    const k = cleanHeaderKey(h);
+    return k === "email" || k === "emailid" || k === "emailaddress";
+  });
+  if (hasEmail) return;
+
+  const mobileIdx = headers.findIndex(h => {
+    const k = cleanHeaderKey(h);
+    return k === "mobile" || k === "phone" || k === "mobilenumber";
+  });
+  if (mobileIdx !== -1) {
+    sheet.insertColumnAfter(mobileIdx + 1);
+    sheet.getRange(1, mobileIdx + 2).setValue("Email");
+  }
+}
+
+function getColumnMap(headers) {
+  const idxOf = (aliases, fallback) => {
+    const idx = headers.findIndex(h => aliases.includes(cleanHeaderKey(h)));
+    return idx !== -1 ? idx : fallback;
+  };
+  return {
+    orderId: idxOf(["orderid", "orderno", "ordernumber", "id"], 0),
+    submittedAt: idxOf(["submittedat", "createdat", "timestamp"], 1),
+    name: idxOf(["customername", "name", "customer"], 2),
+    phone: idxOf(["mobile", "phone", "mobilenumber", "contact"], 3),
+    email: idxOf(["email", "emailid", "emailaddress", "useremail"], 4),
+    address: idxOf(["deliveryaddress", "address"], 5),
+    meal: idxOf(["meal", "item", "tiffin"], 6),
+    quantity: idxOf(["quantity", "qty"], 7),
+    deliveryDate: idxOf(["deliverydate", "date"], 8),
+    notes: idxOf(["additionalinstructions", "notes", "instructions"], 9),
+    status: idxOf(["status"], 10),
+    paymentStatus: idxOf(["paymentstatus", "payment"], 11),
+    deliveryStatus: idxOf(["deliverystatus", "delivery"], 12)
+  };
+}
+
 function computeStatus(paymentStatus, deliveryStatus) {
   const paid = String(paymentStatus || "").toLowerCase() === "paid";
   const delivered = String(deliveryStatus || "").toLowerCase() === "delivered";
@@ -1950,17 +2021,24 @@ function normalizePhone10(val) {
   return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
+function normalizeEmail(val) {
+  return String(val || "").trim().toLowerCase();
+}
+
 function doGet(e) {
   const params = (e && e.parameter) || {};
   const sheet = getOrdersSheet();
+  ensureEmailColumn(sheet);
+
   const data = sheet.getDataRange().getValues();
   if (data.length < 2) return jsonOut({ success: true, orders: [] });
 
   const headers = data[0];
-  const rows = data.slice(1).filter(r => String(r[0] || "").trim() !== "");
+  const cols = getColumnMap(headers);
+  const rows = data.slice(1).filter(r => String(r[cols.orderId] || "").trim() !== "");
 
   if (params.all === "true") {
-    if (String(params.adminEmail || "").toLowerCase() !== ADMIN_EMAIL) {
+    if (normalizeEmail(params.adminEmail) !== ADMIN_EMAIL) {
       return jsonOut({ success: false, error: "Unauthorized admin email" });
     }
     return jsonOut({
@@ -1970,13 +2048,15 @@ function doGet(e) {
   }
 
   const queryPhone = normalizePhone10(params.phone || params.mobile || "");
+  const queryEmail = normalizeEmail(params.email || "");
   const queryOrderId = String(params.orderId || "").trim();
 
-  if (queryPhone || queryOrderId) {
+  if (queryPhone || queryEmail || queryOrderId) {
     const matched = rows.filter(r => {
-      const idMatch = queryOrderId && String(r[0] || "").trim() === queryOrderId;
-      const phoneMatch = queryPhone && normalizePhone10(r[3]) === queryPhone;
-      return idMatch || phoneMatch;
+      const idMatch = queryOrderId && String(r[cols.orderId] || "").trim() === queryOrderId;
+      const phoneMatch = queryPhone && normalizePhone10(r[cols.phone]) === queryPhone;
+      const emailMatch = queryEmail && normalizeEmail(r[cols.email]) === queryEmail;
+      return idMatch || phoneMatch || emailMatch;
     });
     return jsonOut({
       success: true,
@@ -1991,55 +2071,73 @@ function doPost(e) {
   const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
   const action = body.action || "createOrder";
   const sheet = getOrdersSheet();
+  ensureEmailColumn(sheet);
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0] || [];
+  const cols = getColumnMap(headers);
+  const totalCols = Math.max(headers.length, 13);
 
   if (action === "updateStatus" || action === "updateOrder") {
-    if (String(body.adminEmail || "").toLowerCase() !== ADMIN_EMAIL) {
+    if (normalizeEmail(body.adminEmail) !== ADMIN_EMAIL) {
       return jsonOut({ success: false, error: "Unauthorized admin email" });
     }
     const orderId = String(body.orderId || "").trim();
-    const values = sheet.getDataRange().getValues();
-    const rowIdx = values.findIndex((r, idx) => idx > 0 && String(r[0]).trim() === orderId);
-    if (rowIdx === -1) return jsonOut({ success: false, error: "Order ID not found: " + orderId });
+    const rowIdx = values.findIndex((r, idx) => idx > 0 && String(r[cols.orderId]).trim() === orderId);
+    if (rowIdx === -1) {
+      return jsonOut({ success: false, error: "Order ID not found: " + orderId });
+    }
 
-    const r = values[rowIdx];
-    const pay = body.paymentStatus !== undefined ? body.paymentStatus : r[10];
-    const del = body.deliveryStatus !== undefined ? body.deliveryStatus : r[11];
+    const r = values[rowIdx].slice();
+    while (r.length < totalCols) r.push("");
+
+    const pay = body.paymentStatus !== undefined ? body.paymentStatus : r[cols.paymentStatus];
+    const del = body.deliveryStatus !== undefined ? body.deliveryStatus : r[cols.deliveryStatus];
     const st = body.status || computeStatus(pay, del);
 
     if (action === "updateOrder") {
-      if (body.name !== undefined) r[2] = body.name;
-      if (body.phone !== undefined) r[3] = body.phone;
-      if (body.address !== undefined) r[4] = body.address;
-      if (body.meal !== undefined) r[5] = body.meal;
-      if (body.quantity !== undefined) r[6] = Number(body.quantity) || 1;
-      if (body.deliveryDate !== undefined) r[7] = body.deliveryDate;
-      if (body.notes !== undefined) r[8] = body.notes;
+      if (body.name !== undefined) r[cols.name] = body.name;
+      if (body.phone !== undefined) r[cols.phone] = body.phone;
+      if (body.email !== undefined) r[cols.email] = normalizeEmail(body.email);
+      if (body.address !== undefined) r[cols.address] = body.address;
+      if (body.meal !== undefined) r[cols.meal] = body.meal;
+      if (body.quantity !== undefined) r[cols.quantity] = Number(body.quantity) || 1;
+      if (body.deliveryDate !== undefined) r[cols.deliveryDate] = body.deliveryDate;
+      if (body.notes !== undefined) r[cols.notes] = body.notes;
     }
 
-    r[9] = st;
-    r[10] = pay;
-    r[11] = del;
-    sheet.getRange(rowIdx + 1, 1, 1, 12).setValues([r.slice(0, 12)]);
-    return jsonOut({ success: true, orderId, status: st, paymentStatus: pay, deliveryStatus: del });
+    r[cols.status] = st;
+    r[cols.paymentStatus] = pay;
+    r[cols.deliveryStatus] = del;
+    sheet.getRange(rowIdx + 1, 1, 1, totalCols).setValues([r.slice(0, totalCols)]);
+
+    return jsonOut({
+      success: true,
+      orderId,
+      status: st,
+      paymentStatus: pay,
+      deliveryStatus: del
+    });
   }
 
-  // Default: append new order from index.html
-  const newRow = [
-    body.orderId || ("SHU" + Date.now()),
-    body.submittedAt || new Date(),
-    body.name || "",
-    body.phone || "",
-    body.address || "",
-    body.meal || "Lunch",
-    Number(body.quantity) || 1,
-    body.deliveryDate || "",
-    body.notes || "",
-    body.status || "New",
-    body.paymentStatus || "Unpaid",
-    body.deliveryStatus || "Pending"
-  ];
+  // Default: append new order from index.html (13 columns with Email next to Mobile)
+  const newRow = new Array(totalCols).fill("");
+  newRow[cols.orderId] = body.orderId || ("SHU" + Date.now());
+  newRow[cols.submittedAt] = body.submittedAt || new Date();
+  newRow[cols.name] = body.name || "";
+  newRow[cols.phone] = body.phone || "";
+  newRow[cols.email] = normalizeEmail(body.email || "");
+  newRow[cols.address] = body.address || "";
+  newRow[cols.meal] = body.meal || "Lunch";
+  newRow[cols.quantity] = Number(body.quantity) || 1;
+  newRow[cols.deliveryDate] = body.deliveryDate || "";
+  newRow[cols.notes] = body.notes || "";
+  newRow[cols.status] = body.status || "New";
+  newRow[cols.paymentStatus] = body.paymentStatus || "Unpaid";
+  newRow[cols.deliveryStatus] = body.deliveryStatus || "Pending";
+
   sheet.appendRow(newRow);
-  return jsonOut({ success: true, orderId: newRow[0] });
+  return jsonOut({ success: true, orderId: newRow[cols.orderId] });
 }`;
 
     function openScriptModal() {
