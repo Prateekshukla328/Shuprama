@@ -522,7 +522,7 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKrq1I00QVRCHHMwhs83SYXtpklm0EL85ooz1jUNYfzAMx13GSGwZgJlosa67vq4nBLA/exec";
     const REQUIRED_ADMIN_EMAIL = "prateekshukla0610@gmail.com";
     const DRAFT_STORAGE_KEY = "shuprama_admin_csv_draft_v1";
 
@@ -811,7 +811,6 @@
           byId.set(key, { ...ord });
           return;
         }
-        // Prefer row with real customer name/phone/address/meal and keep latest status
         const existingScore = (existing.phone ? 2 : 0) + (existing.address ? 2 : 0) + (existing.name !== "Customer" ? 1 : 0);
         const nextScore = (ord.phone ? 2 : 0) + (ord.address ? 2 : 0) + (ord.name !== "Customer" ? 1 : 0);
         const primary = nextScore > existingScore ? ord : existing;
@@ -1969,6 +1968,22 @@
     const APPS_SCRIPT_CODE = `const ADMIN_EMAIL = "prateekshukla0610@gmail.com";
 const SHEET_NAME = "Orders";
 
+const ORDER_HEADERS = [
+  "Order ID",
+  "Submitted At",
+  "Name",
+  "Phone",
+  "Email",
+  "Address",
+  "Meal",
+  "Quantity",
+  "Delivery Date",
+  "Additional Instructions",
+  "Status",
+  "Payment Status",
+  "Delivery Status"
+];
+
 function getOrdersSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
@@ -1983,23 +1998,28 @@ function cleanHeaderKey(h) {
   return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-function ensureEmailColumn(sheet) {
-  const lastCol = sheet.getLastColumn();
-  if (lastCol < 4) return;
+function ensureSheetStructure(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS]);
+    return;
+  }
+
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
   const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
   const hasEmail = headers.some(h => {
     const k = cleanHeaderKey(h);
     return k === "email" || k === "emailid" || k === "emailaddress";
   });
-  if (hasEmail) return;
 
-  const mobileIdx = headers.findIndex(h => {
-    const k = cleanHeaderKey(h);
-    return k === "mobile" || k === "phone" || k === "mobilenumber";
-  });
-  if (mobileIdx !== -1) {
-    sheet.insertColumnAfter(mobileIdx + 1);
-    sheet.getRange(1, mobileIdx + 2).setValue("Email");
+  if (!hasEmail && lastCol >= 4) {
+    const mobileIdx = headers.findIndex(h => {
+      const k = cleanHeaderKey(h);
+      return k === "mobile" || k === "phone" || k === "mobilenumber";
+    });
+    if (mobileIdx !== -1) {
+      sheet.insertColumnAfter(mobileIdx + 1);
+      sheet.getRange(1, mobileIdx + 2).setValue("Email");
+    }
   }
 }
 
@@ -2026,8 +2046,8 @@ function getColumnMap(headers) {
 }
 
 function computeStatus(paymentStatus, deliveryStatus) {
-  const paid = String(paymentStatus || "").toLowerCase() === "paid";
-  const delivered = String(deliveryStatus || "").toLowerCase() === "delivered";
+  const paid = String(paymentStatus || "").trim().toLowerCase() === "paid";
+  const delivered = String(deliveryStatus || "").trim().toLowerCase() === "delivered";
   if (paid && delivered) return "Completed";
   if (delivered) return "Delivered";
   if (paid) return "Paid";
@@ -2036,9 +2056,10 @@ function computeStatus(paymentStatus, deliveryStatus) {
 
 function rowToObject(headers, row) {
   const obj = {};
-  headers.forEach((h, i) => {
-    obj[h] = row[i];
-  });
+  for (let i = 0; i < Math.max(headers.length, ORDER_HEADERS.length); i++) {
+    const key = String(headers[i] || ORDER_HEADERS[i] || \`col_\${i + 1}\`).trim();
+    obj[key] = row[i] !== undefined ? row[i] : "";
+  }
   return obj;
 }
 
@@ -2051,10 +2072,16 @@ function normalizeEmail(val) {
   return String(val || "").trim().toLowerCase();
 }
 
+function sanitizeDeliveryDate(val) {
+  const s = String(val || "").trim();
+  if (!s || s === "1899-12-31" || /^\\d+(\\.\\d+)?$/.test(s)) return "";
+  return s;
+}
+
 function doGet(e) {
   const params = (e && e.parameter) || {};
   const sheet = getOrdersSheet();
-  ensureEmailColumn(sheet);
+  ensureSheetStructure(sheet);
 
   const data = sheet.getDataRange().getValues();
   if (data.length < 2) return jsonOut({ success: true, orders: [] });
@@ -2064,7 +2091,7 @@ function doGet(e) {
   const rows = data.slice(1).filter(r => String(r[cols.orderId] || "").trim() !== "");
 
   if (params.all === "true") {
-    if (normalizeEmail(params.adminEmail) !== ADMIN_EMAIL) {
+    if (normalizeEmail(params.adminEmail) !== normalizeEmail(ADMIN_EMAIL)) {
       return jsonOut({ success: false, error: "Unauthorized admin email" });
     }
     return jsonOut({
@@ -2095,21 +2122,26 @@ function doGet(e) {
 
 function doPost(e) {
   const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  const action = body.action || "createOrder";
+  const action = String(body.action || "createOrder").trim();
   const sheet = getOrdersSheet();
-  ensureEmailColumn(sheet);
+  ensureSheetStructure(sheet);
 
   const values = sheet.getDataRange().getValues();
-  const headers = values[0] || [];
+  const headers = values[0] || ORDER_HEADERS;
   const cols = getColumnMap(headers);
-  const totalCols = Math.max(headers.length, 13);
+  const totalCols = Math.max(headers.length, ORDER_HEADERS.length);
 
   if (action === "updateStatus" || action === "updateOrder") {
-    if (normalizeEmail(body.adminEmail) !== ADMIN_EMAIL) {
+    if (normalizeEmail(body.adminEmail) !== normalizeEmail(ADMIN_EMAIL)) {
       return jsonOut({ success: false, error: "Unauthorized admin email" });
     }
+
     const orderId = String(body.orderId || "").trim();
-    const rowIdx = values.findIndex((r, idx) => idx > 0 && String(r[cols.orderId]).trim() === orderId);
+    if (!orderId) {
+      return jsonOut({ success: false, error: "Missing Order ID" });
+    }
+
+    const rowIdx = values.findIndex((r, idx) => idx > 0 && String(r[cols.orderId] || "").trim() === orderId);
     if (rowIdx === -1) {
       return jsonOut({ success: false, error: "Order ID not found: " + orderId });
     }
@@ -2117,52 +2149,65 @@ function doPost(e) {
     const r = values[rowIdx].slice();
     while (r.length < totalCols) r.push("");
 
-    const pay = body.paymentStatus !== undefined ? body.paymentStatus : r[cols.paymentStatus];
-    const del = body.deliveryStatus !== undefined ? body.deliveryStatus : r[cols.deliveryStatus];
-    const st = body.status || computeStatus(pay, del);
+    const pay = body.paymentStatus !== undefined ? String(body.paymentStatus).trim() : String(r[cols.paymentStatus] || "Unpaid").trim();
+    const del = body.deliveryStatus !== undefined ? String(body.deliveryStatus).trim() : String(r[cols.deliveryStatus] || "Pending").trim();
+    const st = body.status !== undefined && String(body.status).trim() !== ""
+      ? String(body.status).trim()
+      : computeStatus(pay, del);
 
     if (action === "updateOrder") {
-      if (body.name !== undefined) r[cols.name] = body.name;
-      if (body.phone !== undefined) r[cols.phone] = body.phone;
+      if (body.name !== undefined) r[cols.name] = String(body.name).trim();
+      if (body.phone !== undefined) r[cols.phone] = normalizePhone10(body.phone);
       if (body.email !== undefined) r[cols.email] = normalizeEmail(body.email);
-      if (body.address !== undefined) r[cols.address] = body.address;
-      if (body.meal !== undefined) r[cols.meal] = body.meal;
-      if (body.quantity !== undefined) r[cols.quantity] = Number(body.quantity) || 1;
-      if (body.deliveryDate !== undefined) r[cols.deliveryDate] = body.deliveryDate;
-      if (body.notes !== undefined) r[cols.notes] = body.notes;
+      if (body.address !== undefined) r[cols.address] = String(body.address).trim();
+      if (body.meal !== undefined) r[cols.meal] = String(body.meal).trim();
+      if (body.quantity !== undefined) r[cols.quantity] = Math.max(1, Number(body.quantity) || 1);
+      if (body.deliveryDate !== undefined) r[cols.deliveryDate] = sanitizeDeliveryDate(body.deliveryDate);
+      if (body.notes !== undefined) r[cols.notes] = String(body.notes).trim();
     }
 
     r[cols.status] = st;
     r[cols.paymentStatus] = pay;
     r[cols.deliveryStatus] = del;
+
     sheet.getRange(rowIdx + 1, 1, 1, totalCols).setValues([r.slice(0, totalCols)]);
 
     return jsonOut({
       success: true,
-      orderId,
+      orderId: orderId,
       status: st,
       paymentStatus: pay,
       deliveryStatus: del
     });
   }
 
+  if (action !== "createOrder") {
+    return jsonOut({ success: false, error: "Unsupported action: " + action });
+  }
+
+  const newOrderId = String(body.orderId || ("SHU" + Date.now())).trim();
+  const existingIdx = values.findIndex((r, idx) => idx > 0 && String(r[cols.orderId] || "").trim() === newOrderId);
+  if (existingIdx !== -1) {
+    return jsonOut({ success: true, orderId: newOrderId, duplicateIgnored: true });
+  }
+
   const newRow = new Array(totalCols).fill("");
-  newRow[cols.orderId] = body.orderId || ("SHU" + Date.now());
+  newRow[cols.orderId] = newOrderId;
   newRow[cols.submittedAt] = body.submittedAt || new Date();
-  newRow[cols.name] = body.name || "";
-  newRow[cols.phone] = body.phone || "";
+  newRow[cols.name] = String(body.name || "").trim();
+  newRow[cols.phone] = normalizePhone10(body.phone || "");
   newRow[cols.email] = normalizeEmail(body.email || "");
-  newRow[cols.address] = body.address || "";
-  newRow[cols.meal] = body.meal || "Lunch";
-  newRow[cols.quantity] = Number(body.quantity) || 1;
-  newRow[cols.deliveryDate] = body.deliveryDate || "";
-  newRow[cols.notes] = body.notes || "";
-  newRow[cols.status] = body.status || "New";
-  newRow[cols.paymentStatus] = body.paymentStatus || "Unpaid";
-  newRow[cols.deliveryStatus] = body.deliveryStatus || "Pending";
+  newRow[cols.address] = String(body.address || "").trim();
+  newRow[cols.meal] = String(body.meal || "Lunch").trim();
+  newRow[cols.quantity] = Math.max(1, Number(body.quantity) || 1);
+  newRow[cols.deliveryDate] = sanitizeDeliveryDate(body.deliveryDate || "");
+  newRow[cols.notes] = String(body.notes || "").trim();
+  newRow[cols.status] = String(body.status || "New").trim();
+  newRow[cols.paymentStatus] = String(body.paymentStatus || "Unpaid").trim();
+  newRow[cols.deliveryStatus] = String(body.deliveryStatus || "Pending").trim();
 
   sheet.appendRow(newRow);
-  return jsonOut({ success: true, orderId: newRow[cols.orderId] });
+  return jsonOut({ success: true, orderId: newOrderId });
 }`;
 
     function openScriptModal() {
