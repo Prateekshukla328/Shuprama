@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Command Center - Shuprama Kitchen</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Auth SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDky00JFeTZ0pVTnLQ-LRE_0Om92ZtLJeo",
+      authDomain: "shuprama-tiffin-f6faf.firebaseapp.com",
+      databaseURL: "https://shuprama-tiffin-f6faf-default-rtdb.firebaseio.com",
+      projectId: "shuprama-tiffin-f6faf",
+      storageBucket: "shuprama-tiffin-f6faf.firebasestorage.app",
+      messagingSenderId: "513826845425",
+      appId: "1:513826845425:web:01119dda2684c74bd3af50",
+      measurementId: "G-ZT4Y0FH30W"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#FFF5F5',
+              100: '#FFE3E3',
+              500: '#FF6B6B',
+              600: '#FA5252',
+              700: '#E03131',
+            },
+            saffron: {
+              50: '#FFFDF0',
+              100: '#FEF3C7',
+              400: '#FECA57',
+            },
+            cream: '#FDFBF7',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.14) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(254, 202, 87, 0.22) 0px, transparent 50%);
+      -webkit-font-smoothing: antialiased;
+    }
+    .spinner {
+      border: 2.5px solid rgba(255, 107, 107, 0.2);
+      border-top-color: #FF6B6B;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+
+<body class="min-h-screen text-stone-800 pb-16">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-3">
+        <img
+          src="https://prateekshukla328.github.io/Shuprama/logo.png"
+          alt="Shuprama Kitchen Logo"
+          onerror="this.onerror=null;this.src='https://placehold.co/80x80/FF6B6B/FFFFFF?text=SK';"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-sm bg-brand-50"
+        />
+        <div>
+          <span class="font-display font-extrabold text-base sm:text-lg text-stone-900 block leading-none">
+            Shuprama Kitchen
+          </span>
+          <span class="text-[11px] font-bold text-brand-600 tracking-wider uppercase">
+            Admin Command Center
+          </span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a href="order-history.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200/70 transition-all">
+          Order History
+        </a>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-white hover:bg-brand-50 hover:text-brand-600 border border-stone-200 transition-all">
+          Order Page
+        </a>
+        <button
+          id="header-signout-btn"
+          type="button"
+          onclick="signOutAdmin()"
+          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer"
+        >
+          Sign Out
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+
+    <!-- Checking Auth -->
+    <div id="auth-loading" class="bg-white/95 rounded-3xl border border-stone-200/80 p-12 text-center shadow-sm max-w-md mx-auto">
+      <div class="spinner mx-auto mb-3"></div>
+      <p class="text-stone-600 text-sm font-medium">Verifying admin account...</p>
+    </div>
+
+    <!-- Access Denied / Login Required -->
+    <section id="access-denied" class="hidden bg-white/95 rounded-3xl border border-stone-200/80 shadow-lg p-8 sm:p-12 text-center max-w-xl mx-auto space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto text-2xl">
+        🛡️
+      </div>
+      <h1 id="denied-title" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">
+        Restricted Admin Access
+      </h1>
+      <p id="denied-message" class="text-stone-500 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+        Access is strictly limited to <span class="font-semibold text-stone-800">prateekshukla0610@gmail.com</span>.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <a
+          href="login.html"
+          class="px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold text-sm sm:text-base shadow-sm"
+        >
+          Go to Login
+        </a>
+        <button
+          id="denied-switch-btn"
+          type="button"
+          onclick="signOutAdmin()"
+          class="hidden px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm cursor-pointer"
+        >
+          Sign Out Current Account
+        </button>
+      </div>
+    </section>
+
+    <!-- Full Access Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+
+      <!-- Top Banner -->
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="admin-email-badge">prateekshukla0610@gmail.com</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            Full Order Control Panel
+          </h1>
+          <p id="sync-status-text" class="text-stone-500 text-xs sm:text-sm mt-1">
+            Ready to sync orders from Google Sheet.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer">
+            <span>📄 Import CSV</span>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
+          </label>
+
+          <button
+            type="button"
+            onclick="loadAllOrders()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer"
+          >
+            <svg id="admin-refresh-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Sync Sheet</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Counts -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Total</span>
+          <p id="cnt-total" class="font-display text-2xl font-extrabold text-stone-900 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Pending</span>
+          <p id="cnt-pending" class="font-display text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Delivered</span>
+          <p id="cnt-delivered" class="font-display text-2xl font-extrabold text-blue-700 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Unpaid</span>
+          <p id="cnt-unpaid" class="font-display text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white/95 rounded-2xl border border-stone-200/80 p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Paid</span>
+          <p id="cnt-paid" class="font-display text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- Filters & Search -->
+      <section class="bg-white/95 rounded-3xl border border-stone-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer">All Orders</button>
+          <button type="button" data-filter="pending" onclick="setFilter('pending')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">⏳ Pending</button>
+          <button type="button" data-filter="delivered" onclick="setFilter('delivered')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">✅ Delivered</button>
+          <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">❌ Unpaid</button>
+          <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer">💳 Paid</button>
+        </div>
+
+        <input
+          type="search"
+          id="admin-search"
+          oninput="setSearch(this.value)"
+          placeholder="Search Order ID, name, mobile, meal, date..."
+          class="w-full md:w-80 px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-brand-500"
+        />
+      </section>
+
+      <!-- Orders List -->
+      <section id="admin-orders-container" class="space-y-4">
+        <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
+          <div class="spinner mx-auto mb-3"></div>
+          <p class="text-stone-500 text-sm font-medium">Loading orders...</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Full Edit Modal -->
+  <div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Modify Order</span>
+          <h2 id="modal-order-id-title" class="font-display text-lg sm:text-xl font-extrabold text-stone-900"></h2>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <form id="edit-order-form" onsubmit="submitFullOrderEdit(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="edit-original-order-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Customer Name</label>
+            <input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Mobile (10 digits)</label>
+            <input type="text" id="edit-phone" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Meal</label>
+            <input type="text" id="edit-meal" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Quantity</label>
+            <input type="number" min="1" id="edit-quantity" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Date</label>
+            <input type="text" id="edit-delivery-date" placeholder="YYYY-MM-DD" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Combined Status (Optional Override)</label>
+            <input type="text" id="edit-status" placeholder="Auto or custom (e.g. Completed)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Payment Status</label>
+            <select id="edit-payment-status" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Status</label>
+            <select id="edit-delivery-status" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none">
+              <option value="Pending">Pending</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Delivery Address</label>
+          <input type="text" id="edit-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Additional Instructions</label>
+          <textarea id="edit-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-brand-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs sm:text-sm cursor-pointer">
+            Cancel
+          </button>
+          <button id="save-modal-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs sm:text-sm cursor-pointer">
+            Save All Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzJdrx0Pg4Urlh_4lxXhyW-GTb-3j_9QpggU5b0iUPhOsnewhig36vtoM_1cjGoQOpg/exec";
+    const REQUIRED_ADMIN_EMAIL = "prateekshukla0610@gmail.com";
+
+    const auth = firebase.auth();
+
+    let isAuthorizedAdmin = false;
+    let currentAdminEmail = "";
+    let allOrders = [];
+    let currentFilter = "all";
+    let currentSearch = "";
+    let hasLoadedInitial = false;
+
+    function normalizeEmail(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function normalizePhone10(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    function computeCombinedStatus(paymentStatus, deliveryStatus) {
+      const isPaid = String(paymentStatus || "").trim().toLowerCase() === "paid";
+      const isDelivered = String(deliveryStatus || "").trim().toLowerCase() === "delivered";
+      if (isDelivered && isPaid) return "Completed";
+      if (isDelivered) return "Delivered";
+      if (isPaid) return "Paid";
+      return "New";
+    }
+
+    function updateAuthUI(firebaseUser) {
+      const loadingEl = document.getElementById("auth-loading");
+      const deniedEl = document.getElementById("access-denied");
+      const dashEl = document.getElementById("admin-dashboard");
+      const signOutBtn = document.getElementById("header-signout-btn");
+      const switchBtn = document.getElementById("denied-switch-btn");
+
+      loadingEl.classList.add("hidden");
+
+      const signedInEmail = normalizeEmail(firebaseUser && firebaseUser.email);
+      const allowed = Boolean(firebaseUser && signedInEmail === normalizeEmail(REQUIRED_ADMIN_EMAIL));
+
+      if (!allowed) {
+        isAuthorizedAdmin = false;
+        currentAdminEmail = "";
+        allOrders = [];
+        dashEl.classList.add("hidden");
+        signOutBtn.classList.add("hidden");
+        deniedEl.classList.remove("hidden");
+
+        const titleEl = document.getElementById("denied-title");
+        const msgEl = document.getElementById("denied-message");
+
+        if (firebaseUser) {
+          titleEl.textContent = "Wrong Account Signed In";
+          msgEl.textContent = `Signed in as ${signedInEmail || "another account"}. Only ${REQUIRED_ADMIN_EMAIL} can access this panel.`;
+          switchBtn.classList.remove("hidden");
+        } else {
+          titleEl.textContent = "Admin Sign In Required";
+          msgEl.textContent = `Please sign in with ${REQUIRED_ADMIN_EMAIL} to open the admin panel.`;
+          switchBtn.classList.add("hidden");
+        }
+        return;
+      }
+
+      isAuthorizedAdmin = true;
+      currentAdminEmail = signedInEmail;
+      deniedEl.classList.add("hidden");
+      switchBtn.classList.add("hidden");
+      dashEl.classList.remove("hidden");
+      signOutBtn.classList.remove("hidden");
+      document.getElementById("admin-email-badge").textContent = currentAdminEmail;
+
+      if (!hasLoadedInitial) {
+        hasLoadedInitial = true;
+        loadAllOrders();
+      }
+    }
+
+    auth.onAuthStateChanged((user) => {
+      updateAuthUI(user);
+    });
+
+    async function signOutAdmin() {
+      isAuthorizedAdmin = false;
+      currentAdminEmail = "";
+      try { await auth.signOut(); } catch (e) {}
+      try { localStorage.removeItem("user"); } catch (e) {}
+      window.location.href = "login.html";
+    }
+
+    function cleanKey(k) {
+      return String(k || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function pickAny(obj, keys, fallback = "") {
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return obj[k];
+        }
+      }
+      return fallback;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeOrder(raw, index) {
+      const map = {};
+      Object.keys(raw || {}).forEach(k => {
+        map[cleanKey(k)] = raw[k];
+      });
+
+      const orderId = String(pickAny(map, ["orderid", "orderno", "ordernumber", "id"], "")).trim();
+      const name = String(pickAny(map, ["customername", "name", "customer"], "")).trim();
+      const phone = normalizePhone10(pickAny(map, ["mobile", "phone", "mobilenumber", "contact"], ""));
+      const meal = String(pickAny(map, ["meal", "item", "tiffin"], "")).trim();
+
+      const payRaw = String(pickAny(map, ["paymentstatus", "payment"], "Unpaid")).trim().toLowerCase();
+      const delRaw = String(pickAny(map, ["deliverystatus", "delivery"], "Pending")).trim().toLowerCase();
+
+      const paymentStatus = payRaw === "paid" ? "Paid" : "Unpaid";
+      const deliveryStatus = delRaw === "delivered" ? "Delivered" : "Pending";
+      const status = String(pickAny(map, ["status"], "")).trim() || computeCombinedStatus(paymentStatus, deliveryStatus);
+
+      return {
+        _idx: index,
+        orderId,
+        submittedAt: String(pickAny(map, ["submittedat", "createdat", "timestamp"], "N/A")),
+        name: name || "Customer",
+        phone,
+        address: String(pickAny(map, ["deliveryaddress", "address"], "N/A")),
+        meal: meal || "Tiffin",
+        quantity: Number(pickAny(map, ["quantity", "qty"], 1)) || 1,
+        deliveryDate: String(pickAny(map, ["deliverydate", "date"], "N/A")),
+        notes: String(pickAny(map, ["additionalinstructions", "notes", "instructions"], "")),
+        paymentStatus,
+        deliveryStatus,
+        status,
+        _isValidRow: Boolean(orderId && (name || meal || phone))
+      };
+    }
+
+    function parseCsvText(text) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cur); cur = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cur);
+            if (row.some(c => String(c).trim() !== "")) rows.push(row);
+            row = []; cur = "";
+          } else { cur += ch; }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        if (row.some(c => String(c).trim() !== "")) rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h || `col_${idx + 1}`] = r[idx] !== undefined ? r[idx] : "";
+        });
+        return obj;
+      });
+    }
+
+    function handleCsvUpload(event) {
+      if (!isAuthorizedAdmin) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const parsed = parseCsvText(String(e.target.result || ""));
+        allOrders = parsed.map(normalizeOrder).filter(o => o._isValidRow);
+        document.getElementById("sync-status-text").textContent =
+          `Loaded ${allOrders.length} order(s) from ${file.name}`;
+        updateCounts();
+        renderOrders();
+      };
+      reader.readAsText(file);
+    }
+
+    async function loadAllOrders() {
+      if (!isAuthorizedAdmin) return;
+      const icon = document.getElementById("admin-refresh-icon");
+      const statusText = document.getElementById("sync-status-text");
+      if (icon) icon.classList.add("animate-spin");
+      if (statusText) statusText.textContent = "Syncing orders from Orders sheet...";
+
+      try {
+        const url = new URL(APPS_SCRIPT_URL);
+        url.searchParams.set("all", "true");
+        url.searchParams.set("adminEmail", currentAdminEmail);
+        url.searchParams.set("_t", Date.now().toString());
+
+        const res = await fetch(url.toString());
+        const data = await res.json();
+
+        if (data && data.success && Array.isArray(data.orders)) {
+          allOrders = data.orders.map(normalizeOrder).filter(o => o._isValidRow);
+          if (statusText) {
+            statusText.textContent = `${allOrders.length} order(s) synced from Sheet`;
+          }
+        } else {
+          if (statusText) {
+            statusText.textContent = "Could not load orders from Sheet.";
+          }
+        }
+      } catch (err) {
+        if (statusText) {
+          statusText.textContent = "Network/CORS issue while loading Sheet — re-deploy Apps Script or Import CSV.";
+        }
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+        updateCounts();
+        renderOrders();
+      }
+    }
+
+    function updateCounts() {
+      document.getElementById("cnt-total").textContent = allOrders.length;
+      document.getElementById("cnt-delivered").textContent = allOrders.filter(o => o.deliveryStatus === "Delivered").length;
+      document.getElementById("cnt-pending").textContent = allOrders.filter(o => o.deliveryStatus !== "Delivered").length;
+      document.getElementById("cnt-paid").textContent = allOrders.filter(o => o.paymentStatus === "Paid").length;
+      document.getElementById("cnt-unpaid").textContent = allOrders.filter(o => o.paymentStatus !== "Paid").length;
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-filter") === filterKey;
+        btn.className = active
+          ? "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-900 text-white cursor-pointer"
+          : "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-stone-100 text-stone-600 cursor-pointer";
+      });
+      renderOrders();
+    }
+
+    function setSearch(val) {
+      currentSearch = String(val || "").trim().toLowerCase();
+      renderOrders();
+    }
+
+    async function toggleOrderCheckbox(orderId, type, checkboxEl) {
+      if (!isAuthorizedAdmin || !orderId || !checkboxEl) return;
+
+      const checked = Boolean(checkboxEl.checked);
+      const nextPayment = type === "payment" ? (checked ? "Paid" : "Unpaid") : undefined;
+      const nextDelivery = type === "delivery" ? (checked ? "Delivered" : "Pending") : undefined;
+
+      checkboxEl.disabled = true;
+      const statusText = document.getElementById("sync-status-text");
+      if (statusText) {
+        statusText.textContent = `Updating ${orderId}...`;
+      }
+
+      try {
+        const payload = {
+          action: "updateStatus",
+          orderId: orderId,
+          adminEmail: currentAdminEmail
+        };
+        if (nextPayment !== undefined) payload.paymentStatus = nextPayment;
+        if (nextDelivery !== undefined) payload.deliveryStatus = nextDelivery;
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data || !data.success) {
+          throw new Error((data && data.error) || "Update failed");
+        }
+
+        allOrders = allOrders.map((ord) => {
+          if (ord.orderId !== orderId) return ord;
+          const updatedPayment = nextPayment !== undefined ? nextPayment : ord.paymentStatus;
+          const updatedDelivery = nextDelivery !== undefined ? nextDelivery : ord.deliveryStatus;
+          return {
+            ...ord,
+            paymentStatus: updatedPayment,
+            deliveryStatus: updatedDelivery,
+            status: data.status || computeCombinedStatus(updatedPayment, updatedDelivery)
+          };
+        });
+
+        updateCounts();
+        renderOrders();
+
+        if (statusText) {
+          statusText.textContent = `Updated ${orderId} → ${type === "payment" ? nextPayment : nextDelivery}`;
+        }
+      } catch (err) {
+        checkboxEl.checked = !checked;
+        if (statusText) {
+          statusText.textContent = `Update failed for ${orderId}: ${err.message}`;
+        }
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    }
+
+    function openEditModal(orderId) {
+      if (!isAuthorizedAdmin) return;
+      const ord = allOrders.find(o => o.orderId === orderId);
+      if (!ord) return;
+
+      document.getElementById("modal-order-id-title").textContent = `Order #${ord.orderId}`;
+      document.getElementById("edit-original-order-id").value = ord.orderId;
+      document.getElementById("edit-name").value = ord.name;
+      document.getElementById("edit-phone").value = ord.phone;
+      document.getElementById("edit-meal").value = ord.meal;
+      document.getElementById("edit-quantity").value = ord.quantity;
+      document.getElementById("edit-delivery-date").value = ord.deliveryDate;
+      document.getElementById("edit-status").value = ord.status;
+      document.getElementById("edit-payment-status").value = ord.paymentStatus;
+      document.getElementById("edit-delivery-status").value = ord.deliveryStatus;
+      document.getElementById("edit-address").value = ord.address;
+      document.getElementById("edit-notes").value = ord.notes;
+
+      document.getElementById("edit-order-modal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-order-modal").classList.add("hidden");
+    }
+
+    async function submitFullOrderEdit(event) {
+      event.preventDefault();
+      if (!isAuthorizedAdmin) return;
+
+      const orderId = document.getElementById("edit-original-order-id").value.trim();
+      if (!orderId) return;
+
+      const name = document.getElementById("edit-name").value.trim();
+      const phone = normalizePhone10(document.getElementById("edit-phone").value);
+      const meal = document.getElementById("edit-meal").value.trim();
+      const quantity = Math.max(1, Number(document.getElementById("edit-quantity").value || 1));
+      const deliveryDate = document.getElementById("edit-delivery-date").value.trim();
+      const paymentStatus = document.getElementById("edit-payment-status").value;
+      const deliveryStatus = document.getElementById("edit-delivery-status").value;
+      const customStatus = document.getElementById("edit-status").value.trim();
+      const address = document.getElementById("edit-address").value.trim();
+      const notes = document.getElementById("edit-notes").value.trim();
+
+      const nextStatus = customStatus || computeCombinedStatus(paymentStatus, deliveryStatus);
+
+      const saveBtn = document.getElementById("save-modal-btn");
+      const statusText = document.getElementById("sync-status-text");
+      saveBtn.disabled = true;
+      if (statusText) statusText.textContent = `Saving full changes for ${orderId}...`;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateOrder",
+            orderId: orderId,
+            adminEmail: currentAdminEmail,
+            name,
+            phone,
+            meal,
+            quantity,
+            deliveryDate,
+            address,
+            notes,
+            paymentStatus,
+            deliveryStatus,
+            status: nextStatus
+          })
+        });
+
+        const data = await res.json();
+        if (!data || !data.success) {
+          throw new Error((data && data.error) || "Failed to update order");
+        }
+
+        allOrders = allOrders.map(ord =>
+          ord.orderId === orderId
+            ? {
+                ...ord,
+                name,
+                phone,
+                meal,
+                quantity,
+                deliveryDate,
+                address,
+                notes,
+                paymentStatus,
+                deliveryStatus,
+                status: data.status || nextStatus
+              }
+            : ord
+        );
+
+        updateCounts();
+        renderOrders();
+        closeEditModal();
+        if (statusText) statusText.textContent = `Saved all changes for ${orderId}`;
+      } catch (err) {
+        if (statusText) statusText.textContent = `Save failed for ${orderId}: ${err.message}`;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("admin-orders-container");
+
+      const list = allOrders.filter((ord) => {
+        if (currentFilter === "delivered" && ord.deliveryStatus !== "Delivered") return false;
+        if (currentFilter === "pending" && ord.deliveryStatus === "Delivered") return false;
+        if (currentFilter === "paid" && ord.paymentStatus !== "Paid") return false;
+        if (currentFilter === "unpaid" && ord.paymentStatus === "Paid") return false;
+
+        if (currentSearch) {
+          const hay = `${ord.orderId} ${ord.name} ${ord.phone} ${ord.meal} ${ord.deliveryDate} ${ord.address} ${ord.notes}`.toLowerCase();
+          if (!hay.includes(currentSearch)) return false;
+        }
+        return true;
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white/95 rounded-3xl border border-stone-200/80 p-10 text-center">
+            <p class="font-display font-bold text-stone-800 text-base mb-1">No matching orders found</p>
+            <p class="text-stone-400 text-sm">Try syncing the sheet, importing CSV, or clearing filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((ord) => {
+        const isPaid = ord.paymentStatus === "Paid";
+        const isDelivered = ord.deliveryStatus === "Delivered";
+
+        return `
+          <article class="bg-white/95 rounded-3xl border border-stone-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-stone-100">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-display font-extrabold text-stone-900 text-base sm:text-lg">${escapeHtml(ord.orderId)}</span>
+                  <span class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full">
+                    Delivery: ${escapeHtml(ord.deliveryDate)}
+                  </span>
+                  <span class="text-xs font-semibold text-stone-500 bg-stone-50 border border-stone-200 px-2.5 py-0.5 rounded-full">
+                    ${escapeHtml(ord.status)}
+                  </span>
+                </div>
+                <p class="text-xs text-stone-400 mt-0.5">Submitted: ${escapeHtml(ord.submittedAt)}</p>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isDelivered ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-amber-50 text-amber-700 border border-amber-200"
+                }">
+                  ${isDelivered ? "✅ Delivered" : "⏳ Pending"}
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isPaid ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
+                }">
+                  ${isPaid ? "💳 Paid" : "❌ Unpaid"}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-50/60 rounded-2xl p-4 border border-brand-100/60">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">Meal & Quantity</span>
+                <p class="font-display font-bold text-stone-900 text-sm sm:text-base mt-0.5">
+                  ${escapeHtml(ord.meal)} <span class="text-brand-600">× ${escapeHtml(ord.quantity)}</span>
+                </p>
+              </div>
+              <div class="sm:text-right">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 block">Customer Mobile</span>
+                <p class="font-display font-bold text-stone-900 text-sm sm:text-base mt-0.5">
+                  ${escapeHtml(ord.phone ? "+91 " + ord.phone : "N/A")}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-stone-50 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase text-stone-400 block">Customer Name</span>
+                <span class="font-semibold text-stone-800">${escapeHtml(ord.name)}</span>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-3 border border-stone-100">
+                <span class="text-[11px] font-semibold uppercase text-stone-400 block">Delivery Address</span>
+                <span class="font-medium text-stone-800">${escapeHtml(ord.address)}</span>
+              </div>
+              ${
+                ord.notes
+                  ? `<div class="sm:col-span-2 bg-amber-50/60 rounded-xl p-3 border border-amber-200/60">
+                      <span class="text-[11px] font-semibold uppercase text-amber-700 block">Additional Instructions</span>
+                      <span class="font-medium text-stone-800">${escapeHtml(ord.notes)}</span>
+                    </div>`
+                  : ""
+              }
+            </div>
+
+            <!-- Checkboxes + Full Edit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+              <button
+                type="button"
+                onclick="openEditModal('${escapeHtml(ord.orderId)}')"
+                class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+              >
+                ✏️ Edit All Fields
+              </button>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none ${
+                  isPaid ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-stone-50 border-stone-200 text-stone-700"
+                }">
+                  <input
+                    type="checkbox"
+                    ${isPaid ? "checked" : ""}
+                    onchange="toggleOrderCheckbox('${escapeHtml(ord.orderId)}', 'payment', this)"
+                    class="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                  />
+                  <span>Paid</span>
+                </label>
+
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none ${
+                  isDelivered ? "bg-blue-50 border-blue-200 text-blue-800" : "bg-stone-50 border-stone-200 text-stone-700"
+                }">
+                  <input
+                    type="checkbox"
+                    ${isDelivered ? "checked" : ""}
+                    onchange="toggleOrderCheckbox('${escapeHtml(ord.orderId)}', 'delivery', this)"
+                    class="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+                  />
+                  <span>Delivered</span>
+                </label>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
