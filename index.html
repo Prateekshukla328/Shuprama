@@ -983,7 +983,7 @@
     <section class="card" id="order-section">
       <div class="card-header">
         <h2>Order Now</h2>
-        <p>Place your tiffin order directly..</p>
+        <p>Place your tiffin order directly.</p>
       </div>
 
       <form id="shuprama-order-form" class="order-form">
@@ -1378,8 +1378,9 @@
       try {
         const existing = JSON.parse(localStorage.getItem(ORDER_HISTORY_STORAGE_KEY) || "[]");
         const list = Array.isArray(existing) ? existing : [];
-        list.unshift(orderPayload);
-        localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify(list));
+        const filtered = list.filter((item) => item && item.orderId !== orderPayload.orderId);
+        filtered.unshift(orderPayload);
+        localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify(filtered));
 
         const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
         const updatedUser = {
@@ -1396,6 +1397,7 @@
 
     const orderForm = document.getElementById("shuprama-order-form");
     if (orderForm) {
+      let isSubmittingOrder = false;
       const nameField = orderForm.elements.name;
       const phoneField = orderForm.elements.phone;
       const emailField = orderForm.elements.email;
@@ -1476,7 +1478,6 @@
           }
           return data;
         } catch (err) {
-          // Fallback to no-cors only if running directly from file://
           if (window.location.protocol === "file:") {
             await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
               method: "POST",
@@ -1492,6 +1493,7 @@
 
       orderForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        if (isSubmittingOrder) return;
 
         statusEl.textContent = "";
         statusEl.className = "status-msg";
@@ -1501,9 +1503,8 @@
           return;
         }
 
-        const formData = new FormData(orderForm);
-        const order = Object.fromEntries(formData.entries());
-        const quantity = Math.max(1, Math.min(20, Number(order.quantity) || 1));
+        const quantity = Math.max(1, Math.min(20, Math.floor(Number(quantityField.value) || 1)));
+        const deliveryDate = String(dateField.value || minDateStr).trim();
         const pricing = updatePriceSummary();
         const orderId = "SHU" + Date.now();
         const nowIso = new Date().toISOString();
@@ -1511,25 +1512,26 @@
         const payload = {
           action: "createOrder",
           orderId: orderId,
-          name: String(order.name || "").trim(),
-          phone: normalizePhone10(order.phone),
-          email: String(order.email || "").trim().toLowerCase(),
-          address: String(order.address || "").trim(),
-          meal: String(order.meal || "").trim(),
-          menuItem: pricing.menuItem,
+          submittedAt: nowIso,
+          name: String(nameField.value || "").trim(),
+          phone: normalizePhone10(phoneField.value),
+          email: String(emailField.value || "").trim().toLowerCase(),
+          address: String(orderForm.elements.address.value || "").trim(),
+          meal: String(mealField.value || "").trim(),
           quantity: quantity,
-          unitPrice: pricing.unitPrice,
-          totalAmount: pricing.totalAmount,
-          deliveryDate: String(order.deliveryDate || "").trim(),
-          notes: String(order.notes || "").trim(),
+          deliveryDate: deliveryDate,
+          notes: String(orderForm.elements.notes.value || "").trim(),
           status: "New",
           paymentStatus: "Unpaid",
           deliveryStatus: "Pending",
+          menuItem: pricing.menuItem,
+          unitPrice: pricing.unitPrice,
+          totalAmount: pricing.totalAmount,
           day: today,
-          source: "Shuprama Web",
-          createdAt: nowIso
+          source: "Shuprama Web"
         };
 
+        isSubmittingOrder = true;
         submitButton.disabled = true;
         submitButton.textContent = "Submitting Order...";
 
@@ -1556,6 +1558,7 @@
         } catch (error) {
           setStatus(`Could not submit the order: ${error.message || "Please try again or order via WhatsApp."}`, "error");
         } finally {
+          isSubmittingOrder = false;
           submitButton.disabled = false;
           submitButton.textContent = "Submit Order";
         }
